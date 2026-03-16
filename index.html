@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>INfinite — Software Installer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f8;--surface:#fff;--border:#e2e8f0;
+  --accent:#2563eb;--accent-l:#eff6ff;
+  --tp:#0f172a;--ts:#475569;--tm:#94a3b8;
+  --green:#10b981;--gl:#ecfdf5;
+  --win:#0078d4;--mac:#1d1d1f;--linux:#e95420;
+  --ssm:0 1px 3px rgba(0,0,0,.06);
+  --smd:0 4px 14px rgba(0,0,0,.09);
+  --slg:0 12px 36px rgba(0,0,0,.13);
+  --r:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tp);min-height:100vh}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:#fff;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;transition:opacity .35s,transform .35s}
+#splash.out{opacity:0;pointer-events:none;transform:scale(.97)}
+.spl-logo{font-family:'Sora',sans-serif;font-size:2.8rem;font-weight:800;letter-spacing:-.045em;margin-bottom:4px}
+.spl-logo em{font-style:normal;background:linear-gradient(135deg,#2563eb,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.spl-tag{color:var(--tm);font-size:.95rem;margin-bottom:48px}
+.spl-q{font-family:'Sora',sans-serif;font-weight:600;font-size:.95rem;color:var(--ts);margin-bottom:20px}
+.os-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.os-card{width:168px;padding:28px 18px;background:#fff;border:2px solid var(--border);border-radius:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;transition:all .18s;box-shadow:var(--ssm);user-select:none}
+.os-card:hover{transform:translateY(-5px);box-shadow:var(--smd)}
+.os-card.win:hover{border-color:var(--win);background:#f0f7ff}
+.os-card.mac:hover{border-color:#555;background:#f5f5f7}
+.os-card.linux:hover{border-color:var(--linux);background:#fff5f2}
+.os-ci{width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+.os-ci svg{width:50px;height:50px}
+.os-cl{font-family:'Sora',sans-serif;font-weight:700;font-size:.93rem}
+.os-cs{font-size:.68rem;color:var(--tm);text-align:center;line-height:1.4}
+.os-cn{font-size:.66rem;background:var(--accent-l);color:var(--accent);font-family:'Sora',sans-serif;font-weight:600;padding:2px 9px;border-radius:100px}
+
+/* HEADER */
+header{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:var(--ssm)}
+.hi{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px;gap:14px}
+.hlogo{font-family:'Sora',sans-serif;font-size:1.22rem;font-weight:800;letter-spacing:-.04em;background:linear-gradient(135deg,#2563eb,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:default}
+.hr{display:flex;align-items:center;gap:9px}
+.os-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1.5px solid var(--border);border-radius:100px;font-size:.77rem;font-family:'Sora',sans-serif;font-weight:600;cursor:pointer;transition:all .15s;background:#fff;color:var(--ts)}
+.os-pill:hover{border-color:#93c5fd;color:var(--accent);background:var(--accent-l)}
+.pil-icon{width:15px;height:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pil-icon svg{width:15px;height:15px}
+.share-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1.5px solid var(--border);border-radius:100px;font-size:.76rem;font-family:'Sora',sans-serif;font-weight:600;cursor:pointer;background:#fff;color:var(--ts);transition:all .15s}
+.share-btn:hover{border-color:#93c5fd;color:var(--accent);background:var(--accent-l)}
+.share-btn svg{width:12px;height:12px}
+.trust-pill{display:flex;align-items:center;gap:5px;background:var(--gl);color:var(--green);font-family:'Sora',sans-serif;font-size:.72rem;font-weight:600;padding:5px 11px;border-radius:100px;border:1px solid #a7f3d0}
+.trust-pill svg{width:11px;height:11px}
+
+/* HERO */
+.hero{max-width:1240px;margin:34px auto 18px;padding:0 24px;text-align:center}
+.hero h1{font-family:'Sora',sans-serif;font-size:clamp(1.55rem,4vw,2.35rem);font-weight:800;letter-spacing:-.035em;line-height:1.2;margin-bottom:9px}
+.os-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:7px;font-size:.82em;vertical-align:middle;font-weight:700}
+.os-chip.win{background:#e8f3ff;color:var(--win)}.os-chip.mac{background:#f0f0f0;color:#333}.os-chip.linux{background:#fff0ec;color:var(--linux)}
+.hero p{color:var(--ts);font-size:.96rem;max-width:460px;margin:0 auto}
+
+/* PACKS */
+.packs-sec{max-width:1240px;margin:0 auto 22px;padding:0 24px}
+.packs-lbl{font-family:'Sora',sans-serif;font-weight:700;font-size:.78rem;color:var(--tm);text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px}
+.packs-row{display:flex;gap:8px;flex-wrap:wrap}
+.pack-btn{display:flex;align-items:center;gap:7px;padding:7px 15px;background:#fff;border:1.5px solid var(--border);border-radius:100px;font-family:'Sora',sans-serif;font-size:.77rem;font-weight:600;color:var(--ts);cursor:pointer;transition:all .15s;box-shadow:var(--ssm)}
+.pack-btn:hover{transform:translateY(-2px);box-shadow:var(--smd)}
+.pack-btn.dev:hover{border-color:#6366f1;color:#6366f1;background:#f5f3ff}
+.pack-btn.gamer:hover{border-color:#f59e0b;color:#d97706;background:#fffbeb}
+.pack-btn.creative:hover{border-color:#ec4899;color:#db2777;background:#fdf2f8}
+.pack-btn.privacy:hover{border-color:#10b981;color:#059669;background:#ecfdf5}
+.pack-btn.ai:hover{border-color:#8b5cf6;color:#7c3aed;background:#f5f3ff}
+.pack-btn.fresh:hover{border-color:#0ea5e9;color:#0284c7;background:#f0f9ff}
+
+/* TOP BAR */
+.top-bar{max-width:1240px;margin:0 auto 10px;padding:0 24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{flex:1;min-width:200px;position:relative}
+.sw svg.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--tm);pointer-events:none}
+.search-input{width:100%;padding:9px 36px 9px 34px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--tp);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.search-input:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.search-input::placeholder{color:var(--tm)}
+.sc{position:absolute;right:9px;top:50%;transform:translateY(-50%);background:var(--border);border:none;border-radius:50%;width:17px;height:17px;cursor:pointer;display:none;align-items:center;justify-content:center;color:var(--tm);font-size:.6rem}
+.sc.show{display:flex}.sc:hover{background:#cbd5e1;color:var(--tp)}
+
+/* SCRIPT BTN */
+.script-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;background:#0f172a;color:#e2e8f0;border:none;border-radius:10px;font-family:'Sora',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.script-btn:hover{background:#1e293b;transform:translateY(-1px)}
+.script-btn svg{width:13px;height:13px}
+
+/* CATS */
+.cat-bar{max-width:1240px;margin:0 auto 10px;padding:0 24px;display:flex;gap:6px;flex-wrap:wrap}
+.cat-tab{font-family:'Sora',sans-serif;font-size:.75rem;font-weight:500;padding:5px 12px;border-radius:100px;border:1.5px solid var(--border);background:#fff;color:var(--ts);cursor:pointer;transition:all .14s;white-space:nowrap}
+.cat-tab:hover{border-color:#93c5fd;color:var(--accent)}
+.cat-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ct-n{display:inline-block;padding:0 5px;font-size:.63rem;font-weight:700;border-radius:100px;margin-left:2px}
+.cat-tab.active .ct-n{background:rgba(255,255,255,.25);color:#fff}
+.cat-tab:not(.active) .ct-n{background:var(--bg);color:var(--tm)}
+
+/* CONTROLS */
+.ctrl-bar{max-width:1240px;margin:0 auto 11px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sel-n{font-family:'Sora',sans-serif;font-size:.82rem;font-weight:600;color:var(--ts)}
+.sel-n span{color:var(--accent)}
+.cbtns{display:flex;gap:6px}
+.cbtn{font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;color:var(--accent);background:none;border:1.5px solid #93c5fd;padding:5px 12px;border-radius:7px;cursor:pointer;transition:all .14s}
+.cbtn:hover{background:var(--accent-l)}
+.cbtn.g{color:var(--tm);border-color:var(--border)}
+.cbtn.g:hover{background:var(--bg);color:var(--ts)}
+
+/* GRID */
+.grid{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:10px}
+
+/* CARD */
+.card{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .14s;user-select:none;box-shadow:var(--ssm);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-l),transparent 60%);opacity:0;transition:opacity .2s;pointer-events:none}
+.card:hover{border-color:#93c5fd;box-shadow:var(--smd);transform:translateY(-2px)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.09),var(--smd)}
+.card.sel::before{opacity:1}
+.chk{width:19px;height:19px;border:2px solid var(--border);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .14s;background:#fff;position:relative;z-index:1}
+.card.sel .chk{background:var(--accent);border-color:var(--accent)}
+.chk svg{width:10px;height:10px;stroke:#fff;opacity:0;transform:scale(.4);transition:all .14s}
+.card.sel .chk svg{opacity:1;transform:scale(1)}
+.lw{width:36px;height:36px;flex-shrink:0;position:relative;z-index:1}
+.card-logo{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#f8fafc;padding:3px;display:block}
+.lfb{display:none;width:36px;height:36px;border-radius:8px;align-items:center;justify-content:center;color:#fff;font-family:'Sora',sans-serif;font-size:.63rem;font-weight:700;position:absolute;top:0;left:0}
+.cb{flex:1;min-width:0;position:relative;z-index:1}
+.ctop{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;margin-bottom:2px}
+.cname{font-family:'Sora',sans-serif;font-weight:600;font-size:.84rem;color:var(--tp);line-height:1.3}
+.chot{font-size:.57rem;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;font-family:'Sora',sans-serif;font-weight:700;padding:1px 5px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.cdesc{font-size:.73rem;color:var(--tm);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfoot{display:flex;align-items:center;gap:5px}
+.badge{font-size:.59rem;font-family:'Sora',sans-serif;font-weight:600;padding:2px 6px;border-radius:4px}
+.badge.free{background:#ecfdf5;color:#059669}.badge.open{background:#eff6ff;color:#2563eb}.badge.paid{background:#fdf4ff;color:#9333ea}
+.csize{font-size:.61rem;color:#b0bac9}
+.updated{font-size:.59rem;color:#10b981;margin-left:auto;font-family:'Sora',sans-serif;font-weight:600}
+.updated.old{color:#f59e0b}.updated.stale{color:#ef4444}
+/* info btn */
+.info-btn{position:absolute;top:9px;right:9px;z-index:2;width:26px;height:26px;border-radius:50%;background:#e8edf4;border:1.5px solid #c8d3e0;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s,background .15s,border-color .15s,transform .12s;font-family:'Sora',sans-serif;font-size:.75rem;font-weight:800;color:var(--ts);line-height:1;flex-shrink:0}
+.card:hover .info-btn{opacity:1}
+.info-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.1)}
+
+/* VERSION SELECTOR */
+.ver-wrap{position:relative;display:inline-block;z-index:2}
+.ver-sel{font-size:.6rem;font-family:'Sora',sans-serif;font-weight:600;padding:2px 6px;border-radius:4px;border:1px solid #93c5fd;color:var(--accent);background:var(--accent-l);cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;padding-right:14px;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%232563eb' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;background-size:8px}
+
+/* GET BAR */
+.get-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);box-shadow:0 -4px 24px rgba(0,0,0,.09);padding:12px 24px;z-index:90;transform:translateY(100%);transition:transform .3s ease}
+.get-bar.show{transform:translateY(0)}
+.gbi{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.gbl{display:flex;flex-direction:column;gap:2px}
+.gbl-t{font-family:'Sora',sans-serif;font-weight:700;font-size:.92rem}
+.gbl-a{font-size:.76rem;color:var(--tm);max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbr{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.get-btn{font-family:'Sora',sans-serif;font-weight:700;font-size:.91rem;color:#fff;background:linear-gradient(135deg,#2563eb,#0ea5e9);border:none;padding:11px 24px;border-radius:10px;cursor:pointer;transition:all .18s;box-shadow:0 4px 14px rgba(37,99,235,.32);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.get-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.42)}
+.get-btn svg{width:15px;height:15px}
+.clr-b{font-size:.78rem;color:var(--tm);background:none;border:none;cursor:pointer;padding:4px 8px;text-decoration:underline;text-underline-offset:2px}
+.clr-b:hover{color:var(--ts)}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(5px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.on{opacity:1;pointer-events:all}
+
+/* GEN MODAL */
+.gm{background:#fff;border-radius:22px;padding:28px;max-width:560px;width:100%;box-shadow:var(--slg);transform:translateY(14px) scale(.97);transition:transform .25s;max-height:90vh;overflow-y:auto}
+.ov.on .gm{transform:none}
+.gm-hd{text-align:center;margin-bottom:18px}
+.gm-iw{width:48px;height:48px;margin:0 auto 13px;background:var(--accent-l);border-radius:13px;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.gm-iw svg{width:22px;height:22px;color:var(--accent);transition:color .3s}
+.spin{animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gm-title{font-family:'Sora',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:3px}
+.gm-sub{font-size:.79rem;color:var(--tm)}
+.gm-pw{background:var(--bg);border-radius:100px;height:7px;margin-bottom:16px;overflow:hidden}
+.gm-pf{height:100%;border-radius:100px;background:linear-gradient(90deg,#2563eb,#0ea5e9);width:0%;transition:width .4s ease}
+
+/* SCRIPT TABS */
+.stabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.stab{font-family:'Sora',sans-serif;font-size:.74rem;font-weight:600;padding:5px 12px;border-radius:7px;border:1.5px solid var(--border);background:#fff;color:var(--ts);cursor:pointer;transition:all .14s}
+.stab.active{background:#0f172a;color:#e2e8f0;border-color:#0f172a}
+.stab:hover:not(.active){border-color:#93c5fd;color:var(--accent)}
+
+.cmd-box{background:#0f172a;color:#e2e8f0;font-family:'Courier New',monospace;font-size:.74rem;padding:14px 16px;border-radius:10px;margin-bottom:14px;position:relative;line-height:1.75;display:none}
+.cmd-box.on{display:block}
+.cmd-lbl{font-size:.62rem;color:#64748b;margin-bottom:5px;font-family:'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+pre#cmdTxt{white-space:pre-wrap;word-break:break-all;max-height:160px;overflow-y:auto}
+.cmd-copy{position:absolute;top:10px;right:10px;font-size:.62rem;font-family:'Sora',sans-serif;font-weight:600;color:#64748b;background:#1e293b;border:none;padding:3px 9px;border-radius:5px;cursor:pointer;transition:color .15s}
+.cmd-copy:hover{color:#e2e8f0}
+
+.gm-list{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;max-height:220px;overflow-y:auto}
+.gm-item{display:flex;align-items:center;gap:9px;font-size:.81rem;padding:7px 11px;background:var(--bg);border-radius:9px;transition:background .3s}
+.gm-item img{width:20px;height:20px;object-fit:contain;flex-shrink:0;border-radius:4px}
+.gm-iname{font-weight:500;flex:1}
+.gm-ist{font-size:.69rem;font-weight:600}
+.q{color:var(--tm)}.a{color:var(--accent)}.d{color:var(--green)}
+.gm-dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .3s}
+.gm-dot.a{background:var(--accent);animation:pulse .7s ease infinite alternate}
+.gm-dot.d{background:var(--green)}
+@keyframes pulse{to{opacity:.3}}
+.gm-note{font-size:.73rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;margin-bottom:14px;line-height:1.5}
+.gm-foot{display:flex;gap:8px}
+.btn-x{flex:1;font-family:'Sora',sans-serif;font-weight:600;font-size:.84rem;color:var(--ts);background:var(--bg);border:1px solid var(--border);padding:11px;border-radius:9px;cursor:pointer;transition:background .14s}
+.btn-x:hover{background:#e2e8f0}
+.btn-ok{flex:2;font-family:'Sora',sans-serif;font-weight:600;font-size:.84rem;color:#fff;background:linear-gradient(135deg,#2563eb,#0ea5e9);border:none;padding:11px;border-radius:9px;cursor:pointer;box-shadow:0 3px 10px rgba(37,99,235,.3);transition:all .15s;opacity:.3;pointer-events:none}
+.btn-ok.rdy{opacity:1;pointer-events:all}
+.btn-ok.rdy:hover{box-shadow:0 5px 16px rgba(37,99,235,.4);transform:translateY(-1px)}
+
+/* APP DETAIL POPOVER */
+.pop-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .22s}
+.pop-ov.on{opacity:1;pointer-events:all}
+.pop{background:#fff;border-radius:22px;max-width:520px;width:100%;box-shadow:var(--slg);transform:translateY(12px) scale(.97);transition:transform .22s;overflow:hidden}
+.pop-ov.on .pop{transform:none}
+.pop-hero{height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pop-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(2px) brightness(.7);transform:scale(1.05)}
+.pop-hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pop-logo{width:64px;height:64px;border-radius:16px;object-fit:contain;background:#fff;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.pop-appname{font-family:'Sora',sans-serif;font-weight:800;font-size:1.1rem;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.pop-body{padding:22px 24px}
+.pop-badges{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.pop-badge{font-size:.65rem;font-family:'Sora',sans-serif;font-weight:700;padding:3px 9px;border-radius:6px}
+.pop-badge.free{background:#ecfdf5;color:#059669}.pop-badge.open{background:#eff6ff;color:#2563eb}.pop-badge.paid{background:#fdf4ff;color:#9333ea}
+.pop-updated{font-size:.65rem;font-family:'Sora',sans-serif;font-weight:600;padding:3px 9px;border-radius:6px;background:#f0fdf4;color:#10b981}
+.pop-updated.old{background:#fffbeb;color:#d97706}.pop-updated.stale{background:#fef2f2;color:#ef4444}
+.pop-desc-full{font-size:.85rem;color:var(--ts);line-height:1.6;margin-bottom:16px}
+.pop-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.pop-meta-item{background:var(--bg);border-radius:10px;padding:10px 13px}
+.pop-meta-lbl{font-size:.63rem;color:var(--tm);font-family:'Sora',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.pop-meta-val{font-size:.8rem;font-weight:600;color:var(--tp)}
+/* version picker inside popover */
+.pop-versions{margin-bottom:18px}
+.pop-versions-lbl{font-family:'Sora',sans-serif;font-weight:700;font-size:.78rem;color:var(--ts);margin-bottom:8px}
+.ver-opts{display:flex;gap:7px;flex-wrap:wrap}
+.ver-opt{padding:6px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:.76rem;font-weight:600;cursor:pointer;transition:all .14s;color:var(--ts);background:#fff}
+.ver-opt:hover{border-color:#93c5fd;color:var(--accent)}
+.ver-opt.active{border-color:var(--accent);background:var(--accent-l);color:var(--accent)}
+.ver-opt .ver-tag{font-size:.6rem;background:#ecfdf5;color:#059669;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:700}
+.ver-opt.active .ver-tag{background:rgba(37,99,235,.15);color:var(--accent)}
+.pop-foot{display:flex;gap:9px}
+.pop-site-btn{flex:1;font-family:'Sora',sans-serif;font-weight:600;font-size:.84rem;color:var(--ts);background:var(--bg);border:1px solid var(--border);padding:11px;border-radius:9px;cursor:pointer;transition:all .14s;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.pop-site-btn:hover{background:#e2e8f0}
+.pop-site-btn svg{width:13px;height:13px;opacity:.6}
+.pop-add-btn{flex:2;font-family:'Sora',sans-serif;font-weight:700;font-size:.84rem;color:#fff;background:linear-gradient(135deg,#2563eb,#0ea5e9);border:none;padding:11px;border-radius:9px;cursor:pointer;box-shadow:0 3px 10px rgba(37,99,235,.3);transition:all .15s}
+.pop-add-btn:hover{box-shadow:0 5px 16px rgba(37,99,235,.4);transform:translateY(-1px)}
+.pop-add-btn.removing{background:linear-gradient(135deg,#ef4444,#f97316)}
+.pop-close{position:absolute;top:12px;right:12px;z-index:10;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.35);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;transition:background .15s}
+.pop-close:hover{background:rgba(0,0,0,.55)}
+
+/* SHARE TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(40px);background:#0f172a;color:#fff;font-family:'Sora',sans-serif;font-size:.79rem;font-weight:500;padding:10px 20px;border-radius:100px;box-shadow:var(--slg);z-index:400;transition:transform .3s,opacity .3s;opacity:0;white-space:nowrap;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* FOOTER */
+footer{background:#fff;border-top:1px solid var(--border);padding:20px 24px 94px;text-align:center;margin-top:40px}
+.fi{max-width:1240px;margin:0 auto}
+.fl{font-family:'Sora',sans-serif;font-weight:800;font-size:.93rem;letter-spacing:-.03em;margin-bottom:5px}
+.fl em{font-style:normal;background:linear-gradient(135deg,#2563eb,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ft{font-size:.75rem;color:var(--tm);max-width:500px;margin:0 auto 5px;line-height:1.6}
+.fd{font-size:.67rem;color:#b0bac9}
+.empty{grid-column:1/-1;text-align:center;padding:52px 24px;color:var(--tm)}
+.empty svg{width:32px;height:32px;margin:0 auto 12px;display:block;opacity:.22}
+.empty p{font-size:.87rem;margin-bottom:3px}.empty small{font-size:.74rem}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.gbl-a{display:none}.packs-row{gap:7px}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="spl-logo">I<em>N</em>finite</div>
+  <div class="spl-tag">Free software, delivered to your machine</div>
+  <div class="spl-q">Which operating system are you on?</div>
+  <div class="os-cards">
+    <div class="os-card win" onclick="pickOS('win')">
+      <div class="os-ci"><svg viewBox="0 0 48 48"><path fill="#0078d4" d="M0 6.6l19.6-2.7v19H0z"/><path fill="#0078d4" d="M21.8 3.6L48 0v23H21.8z"/><path fill="#0078d4" d="M0 25h19.6v19L0 41.4z"/><path fill="#0078d4" d="M21.8 25H48v23l-26.2-3.6z"/></svg></div>
+      <div class="os-cl">Windows</div><div class="os-cs">Windows 10 / 11<br/>.exe &amp; .msi installers</div>
+      <div class="os-cn" id="winCnt">… apps</div>
+    </div>
+    <div class="os-card mac" onclick="pickOS('mac')">
+      <div class="os-ci"><svg viewBox="0 0 48 48"><path fill="#1d1d1f" d="M35.4 25.6c0-5.2 4.3-7.7 4.5-7.8-2.4-3.6-6.2-4-7.6-4.1-3.2-.3-6.3 1.9-7.9 1.9-1.6 0-4.1-1.9-6.8-1.8-3.5.1-6.7 2-8.5 5.2-3.6 6.3-.9 15.6 2.6 20.7 1.7 2.5 3.8 5.3 6.5 5.2 2.6-.1 3.6-1.7 6.7-1.7 3.1 0 4 1.7 6.7 1.6 2.8 0 4.6-2.5 6.3-5 2-2.9 2.8-5.7 2.9-5.8-.1-.1-5.4-2.1-5.4-8.4zM30.1 10.5c1.4-1.7 2.4-4.1 2.1-6.5-2 .1-4.5 1.4-5.9 3.1-1.3 1.5-2.4 3.9-2.1 6.2 2.3.2 4.6-1.1 5.9-2.8z"/></svg></div>
+      <div class="os-cl">macOS</div><div class="os-cs">Monterey 12+<br/>.dmg &amp; .pkg files</div>
+      <div class="os-cn" id="macCnt">… apps</div>
+    </div>
+    <div class="os-card linux" onclick="pickOS('linux')">
+      <div class="os-ci"><svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="13" ry="15" fill="#1a1a1a"/><ellipse cx="24" cy="32" rx="8" ry="10" fill="#f5f0e0"/><ellipse cx="24" cy="12" rx="10" ry="10" fill="#1a1a1a"/><ellipse cx="24" cy="14" rx="6" ry="5" fill="#f5c842"/><circle cx="21" cy="10" r="2" fill="white"/><circle cx="21.6" cy="10.4" r="1" fill="#1a1a1a"/><circle cx="27" cy="10" r="2" fill="white"/><circle cx="27.6" cy="10.4" r="1" fill="#1a1a1a"/><ellipse cx="24" cy="15.5" rx="2.5" ry="1.5" fill="#f5932a"/><ellipse cx="18" cy="44" rx="4.5" ry="2" fill="#f5932a" transform="rotate(-15 18 44)"/><ellipse cx="30" cy="44" rx="4.5" ry="2" fill="#f5932a" transform="rotate(15 30 44)"/><ellipse cx="11" cy="30" rx="4" ry="9" fill="#1a1a1a" transform="rotate(-10 11 30)"/><ellipse cx="37" cy="30" rx="4" ry="9" fill="#1a1a1a" transform="rotate(10 37 30)"/></svg></div>
+      <div class="os-cl">Linux</div><div class="os-cs">Ubuntu / Debian / Arch<br/>apt &amp; direct packages</div>
+      <div class="os-cn" id="linCnt">… apps</div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="hi">
+    <div class="hlogo">INfinite</div>
+    <div class="hr">
+      <div class="os-pill" onclick="showSplash()">
+        <div class="pil-icon" id="pilIcon"></div>
+        <span id="pilLabel">Windows</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.45"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <button class="share-btn" onclick="shareSelection()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share
+      </button>
+      <div class="trust-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Official Sources</div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1 id="heroT">Install apps on <span class="os-chip win" id="osChip">🪟 Windows</span></h1>
+  <p>Pick software, click Get Your Installer — silently installs from official sources, no prompts, no junk.</p>
+</div>
+
+<!-- PACKS -->
+<div class="packs-sec">
+  <div class="packs-lbl">⚡ Quick starter packs</div>
+  <div class="packs-row" id="packsRow"></div>
+</div>
+
+<!-- SEARCH + SCRIPT BTN -->
+<div class="top-bar">
+  <div class="sw">
+    <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search apps… press / to focus" oninput="handleSearch()" autocomplete="off"/>
+    <button class="sc" id="searchClear" onclick="clearSearch()">✕</button>
+  </div>
+  <button class="script-btn" onclick="openScriptModal()" title="Generate install script">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    Get Script
+  </button>
+</div>
+
+<!-- CATS -->
+<div class="cat-bar" id="catBar"></div>
+
+<!-- CONTROLS -->
+<div class="ctrl-bar">
+  <div class="sel-n"><span id="count">0</span> app<span id="plural">s</span> selected</div>
+  <div class="cbtns">
+    <button class="cbtn g" onclick="clearAll()">Clear all</button>
+    <button class="cbtn" id="selAllBtn" onclick="toggleAll()">Select All</button>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="appGrid"></div>
+
+<!-- GET BAR -->
+<div class="get-bar" id="getBar">
+  <div class="gbi">
+    <div class="gbl">
+      <div class="gbl-t" id="gblT">Ready</div>
+      <div class="gbl-a" id="gblA"></div>
+    </div>
+    <div class="gbr">
+      <button class="clr-b" onclick="clearAll()">Clear</button>
+      <button class="get-btn" onclick="openGenModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Get Your Installer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- GEN MODAL -->
+<div class="ov" id="genOv">
+  <div class="gm">
+    <div class="gm-hd">
+      <div class="gm-iw"><svg id="genSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>
+      <div class="gm-title" id="genTitle">Building your installer…</div>
+      <div class="gm-sub" id="genSub">Preparing official sources</div>
+    </div>
+    <div class="gm-pw"><div class="gm-pf" id="genFill"></div></div>
+    <div class="gm-list" id="genList"></div>
+    <div class="cmd-box on" id="cmdBox">
+      <div class="cmd-lbl">Install command</div>
+      <pre id="cmdTxt"></pre>
+      <button class="cmd-copy" onclick="copyCmd()">Copy</button>
+    </div>
+    <div class="gm-note" id="genNote">⚡ Each app installs silently from its official server — no "Next → Next → Finish", no toolbars, no junk.</div>
+    <div class="gm-foot">
+      <button class="btn-x" id="btnCancel" onclick="closeGenModal()">Cancel</button>
+      <button class="btn-ok" id="btnDone" onclick="closeGenModal()">✓ Done — Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT MODAL (standalone) -->
+<div class="ov" id="scriptOv">
+  <div class="gm">
+    <div class="gm-hd" style="margin-bottom:14px">
+      <div class="gm-title">📋 Install Script</div>
+      <div class="gm-sub">Copy and run on your machine</div>
+    </div>
+    <div class="stabs" id="stabs"></div>
+    <div class="cmd-box on" id="scriptBox">
+      <div class="cmd-lbl" id="scriptLbl">Command</div>
+      <pre id="scriptTxt" style="white-space:pre-wrap;word-break:break-all;max-height:300px;overflow-y:auto"></pre>
+      <button class="cmd-copy" onclick="copyScript()">Copy</button>
+    </div>
+    <div class="gm-note">Run this in your terminal / PowerShell. It uses your OS package manager to install everything in one shot.</div>
+    <div class="gm-foot">
+      <button class="btn-x" onclick="closeScriptModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP DETAIL POPOVER -->
+<div class="pop-ov" id="popOv">
+  <div class="pop" style="position:relative">
+    <button class="pop-close" onclick="closePop()">✕</button>
+    <div class="pop-hero" id="popHero">
+      <div class="pop-hero-bg" id="popHeroBg"></div>
+      <div class="pop-hero-content">
+        <img class="pop-logo" id="popLogo" src="" alt=""/>
+        <div class="pop-appname" id="popName"></div>
+      </div>
+    </div>
+    <div class="pop-body">
+      <div class="pop-badges" id="popBadges"></div>
+      <div class="pop-desc-full" id="popDesc"></div>
+      <div class="pop-meta" id="popMeta"></div>
+      <div class="pop-versions" id="popVerWrap" style="display:none">
+        <div class="pop-versions-lbl">Choose version</div>
+        <div class="ver-opts" id="popVerOpts"></div>
+      </div>
+      <div class="pop-foot">
+        <a class="pop-site-btn" id="popSiteBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Visit Website
+        </a>
+        <button class="pop-add-btn" id="popAddBtn" onclick="toggleFromPop()">Add to installer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="fi">
+    <div class="fl">I<em>N</em>finite</div>
+    <p class="ft">All software fetched directly from official developer servers. We don't host, modify, or bundle any files. You always get the latest version.</p>
+    <div class="fd">All trademarks and logos are property of their respective owners.</div>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+═══════════════════════════════════════ */
+const APPS = [
+  {id:'chrome',  name:'Google Chrome',    cat:'browsers', badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~85 MB',mac:'~90 MB',linux:'~80 MB'},
+   updated:'2025-05-01',website:'https://www.google.com/chrome',
+   desc:'The world\'s most popular browser, built by Google. Fast, secure, and deeply integrated with Google services.',
+   fullDesc:'Google Chrome is a cross-platform web browser developed by Google. It uses the Blink rendering engine and the V8 JavaScript engine. Chrome is known for its speed, extensive extension ecosystem via the Chrome Web Store, and tight integration with Google\'s services like Gmail, Drive, and Meet.',
+   logo:'https://www.google.com/chrome/static/images/chrome-logo-m100.svg',
+   dl:{win:'https://dl.google.com/chrome/install/ChromeSetup.exe',mac:'https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg',linux:'https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb'},
+   pkg:{win:'winget install Google.Chrome',mac:'brew install --cask google-chrome',linux:'sudo apt install -y google-chrome-stable'}},
+
+  {id:'firefox', name:'Firefox',          cat:'browsers', badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~55 MB',mac:'~60 MB',linux:'~55 MB'},
+   updated:'2025-04-28',website:'https://www.mozilla.org/firefox',
+   desc:'Privacy-focused, open-source browser by Mozilla. No tracking, no corporate agenda.',
+   fullDesc:'Mozilla Firefox is a free and open-source web browser developed by the Mozilla Foundation. It emphasizes privacy, security, and user control. Firefox has a rich extension ecosystem and regularly ranks among the fastest browsers. It blocks trackers and cross-site cookies by default.',
+   logo:'https://www.mozilla.org/favicon.ico',
+   dl:{win:'https://download.mozilla.org/?product=firefox-latest&os=win64&lang=en-US',mac:'https://download.mozilla.org/?product=firefox-latest&os=osx&lang=en-US',linux:'https://download.mozilla.org/?product=firefox-latest&os=linux64&lang=en-US'},
+   pkg:{win:'winget install Mozilla.Firefox',mac:'brew install --cask firefox',linux:'sudo apt install -y firefox'}},
+
+  {id:'brave',   name:'Brave Browser',   cat:'browsers', badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~90 MB',mac:'~95 MB',linux:'~80 MB'},
+   updated:'2025-04-30',website:'https://brave.com',
+   desc:'Built-in ad blocker, fingerprinting protection, and a free VPN. 3× faster than Chrome.',
+   fullDesc:'Brave is a privacy-focused browser built on Chromium. It blocks ads and trackers by default, which makes it significantly faster than most browsers. Brave also includes Brave Shields, a built-in VPN (with subscription), and the Brave Rewards system that pays you BAT tokens for viewing privacy-preserving ads.',
+   logo:'https://brave.com/static-assets/images/brave-logo-sans-text.svg',
+   dl:{win:'https://laptop-updates.brave.com/latest/winx64',mac:'https://laptop-updates.brave.com/latest/OSX',linux:'pkg:brave-browser'},
+   pkg:{win:'winget install Brave.Brave',mac:'brew install --cask brave-browser',linux:'sudo apt install -y brave-browser'}},
+
+  {id:'edge',    name:'Microsoft Edge',  cat:'browsers', badge:'free',os:['win','mac'],       hot:false,size:{win:'~90 MB',mac:'~95 MB'},
+   updated:'2025-05-02',website:'https://microsoft.com/edge',
+   desc:'Chromium-based browser by Microsoft with built-in Copilot AI integration.',
+   fullDesc:'Microsoft Edge is a Chromium-based web browser developed by Microsoft. It replaced Internet Explorer and the original Edge. Modern Edge includes Microsoft Copilot AI, Immersive Reader, vertical tabs, sleeping tabs for memory savings, and deep Windows integration.',
+   logo:'https://www.microsoft.com/favicon.ico',
+   dl:{win:'https://go.microsoft.com/fwlink/?linkid=2108834&Channel=Stable&language=en',mac:'https://go.microsoft.com/fwlink/?linkid=2093504'},
+   pkg:{win:'winget install Microsoft.Edge',mac:'brew install --cask microsoft-edge'}},
+
+  {id:'tor',     name:'Tor Browser',     cat:'browsers', badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~80 MB',mac:'~80 MB',linux:'~80 MB'},
+   updated:'2025-03-15',website:'https://www.torproject.org',
+   desc:'Browse anonymously through the Tor network. No tracking, no surveillance.',
+   fullDesc:'The Tor Browser is a modified version of Firefox that routes all traffic through the Tor network, anonymizing your browsing by bouncing it through multiple servers worldwide. It blocks trackers, prevents fingerprinting, and is used by journalists, activists, and privacy-conscious users worldwide.',
+   logo:'https://www.torproject.org/favicon.ico',
+   dl:{win:'https://www.torproject.org/dist/torbrowser/13.0.15/torbrowser-install-win64-13.0.15_ALL.exe',mac:'https://www.torproject.org/dist/torbrowser/13.0.15/TorBrowser-13.0.15-macos_ALL.dmg',linux:'https://www.torproject.org/dist/torbrowser/13.0.15/tor-browser-linux-x86_64-13.0.15_ALL.tar.xz'},
+   pkg:{win:'winget install TorProject.TorBrowser',mac:'brew install --cask tor-browser',linux:'pkg:torbrowser-launcher'}},
+
+  {id:'vivaldi', name:'Vivaldi',         cat:'browsers', badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~100 MB',mac:'~105 MB',linux:'~95 MB'},
+   updated:'2025-04-10',website:'https://vivaldi.com',
+   desc:'The most customizable browser ever built — for power users.',
+   fullDesc:'Vivaldi is a freeware, cross-platform web browser developed by Vivaldi Technologies. It is particularly aimed at technically advanced users, offering extensive customization including tab stacking, custom keyboard shortcuts, a built-in email client, calendar, RSS reader, and powerful UI theming.',
+   logo:'https://vivaldi.com/favicon.ico',
+   dl:{win:'https://downloads.vivaldi.com/stable/Vivaldi.6.6.3271.61.x64.exe',mac:'https://downloads.vivaldi.com/stable/Vivaldi.6.6.3271.61.universal.dmg',linux:'https://downloads.vivaldi.com/stable/vivaldi-stable_6.6.3271.61-1_amd64.deb'},
+   pkg:{win:'winget install Vivaldi.Vivaldi',mac:'brew install --cask vivaldi',linux:'pkg:vivaldi-stable'}},
+
+  // MESSAGING
+  {id:'whatsapp', name:'WhatsApp',       cat:'messaging',badge:'free',os:['win','mac'],       hot:true, size:{win:'~120 MB',mac:'~130 MB'},
+   updated:'2025-04-25',website:'https://www.whatsapp.com',
+   desc:'End-to-end encrypted messaging, calls, and video by Meta.',
+   fullDesc:'WhatsApp is a freeware, cross-platform instant messaging app. It uses end-to-end encryption for all messages, calls, photos, and videos. The desktop app syncs with your phone and supports voice/video calls, group chats, file sharing, and status updates.',
+   logo:'https://static.whatsapp.net/rsrc.php/v3/yP/r/rYZqPCBaG70.png',
+   dl:{win:'https://web.whatsapp.com/desktop/windows/release/x64/WhatsAppSetup.exe',mac:'https://web.whatsapp.com/desktop/mac/files/WhatsApp.dmg'},
+   pkg:{win:'winget install WhatsApp.WhatsApp',mac:'brew install --cask whatsapp'}},
+
+  {id:'telegram', name:'Telegram',       cat:'messaging',badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~50 MB',mac:'~55 MB',linux:'~50 MB'},
+   updated:'2025-05-03',website:'https://telegram.org',
+   desc:'Fast, cloud-based messaging with powerful bots and channels.',
+   fullDesc:'Telegram is a cloud-based instant messaging app. Unlike WhatsApp, messages are stored in the cloud (unless using Secret Chats). It supports groups of up to 200,000 members, channels, bots, file sharing up to 2 GB, and has an open API. Secret Chats use end-to-end encryption.',
+   logo:'https://telegram.org/favicon.ico',
+   dl:{win:'https://telegram.org/dl/desktop/win64',mac:'https://telegram.org/dl/desktop/mac',linux:'pkg:telegram-desktop'},
+   pkg:{win:'winget install Telegram.TelegramDesktop',mac:'brew install --cask telegram',linux:'sudo apt install -y telegram-desktop'}},
+
+  {id:'discord',  name:'Discord',        cat:'messaging',badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~80 MB',mac:'~85 MB',linux:'~80 MB'},
+   updated:'2025-04-29',website:'https://discord.com',
+   desc:'Voice, video & text chat for gaming communities, teams, and friends.',
+   fullDesc:'Discord is a VoIP and instant messaging platform. Users communicate with voice calls, video calls, text messaging, and media files in private chats or servers. Servers are collections of persistent chat rooms and voice channels. Discord is widely used by gaming communities, developers, and hobby groups.',
+   logo:'https://discord.com/assets/favicon.ico',
+   dl:{win:'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64',mac:'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=osx',linux:'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=linux&arch=x86_64'},
+   pkg:{win:'winget install Discord.Discord',mac:'brew install --cask discord',linux:'pkg:discord'}},
+
+  {id:'signal',   name:'Signal',         cat:'messaging',badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~90 MB',mac:'~95 MB',linux:'~90 MB'},
+   updated:'2025-04-22',website:'https://signal.org',
+   desc:'The gold standard in private messaging. Recommended by Edward Snowden.',
+   fullDesc:'Signal is an encrypted communications app developed by the Signal Foundation. It uses the Signal Protocol to provide end-to-end encryption for all messages and calls. It collects virtually no metadata about users. Signal is widely considered the most private mainstream messaging app available.',
+   logo:'https://signal.org/favicon.ico',
+   dl:{win:'https://updates.signal.org/desktop/signal-desktop-win-x64-7.26.0.exe',mac:'https://updates.signal.org/desktop/signal-desktop-mac-universal-7.26.0.dmg',linux:'pkg:signal-desktop'},
+   pkg:{win:'winget install OpenWhisperSystems.Signal',mac:'brew install --cask signal',linux:'sudo apt install -y signal-desktop'}},
+
+  {id:'slack',    name:'Slack',          cat:'messaging',badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~110 MB',mac:'~120 MB',linux:'~110 MB'},
+   updated:'2025-04-18',website:'https://slack.com',
+   desc:'Team collaboration hub — channels, DMs, video huddles, and integrations.',
+   fullDesc:'Slack is a business communication platform developed by Salesforce. It organizes conversations into channels, supports direct messages, file sharing, video huddles, and has thousands of third-party integrations. It\'s widely used by software teams, remote companies, and large enterprises.',
+   logo:'https://slack.com/favicon.ico',
+   dl:{win:'https://slack.com/ssb/download-win64',mac:'https://slack.com/ssb/download-osx',linux:'https://slack.com/ssb/download-linux'},
+   pkg:{win:'winget install SlackTechnologies.Slack',mac:'brew install --cask slack',linux:'pkg:slack-desktop'}},
+
+  {id:'zoom',     name:'Zoom',           cat:'messaging',badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~10 MB',mac:'~12 MB',linux:'~10 MB'},
+   updated:'2025-04-20',website:'https://zoom.us',
+   desc:'Industry-standard video conferencing for meetings, webinars, and calls.',
+   fullDesc:'Zoom is a cloud-based video conferencing platform. It supports HD video meetings with up to 1,000 video participants, virtual backgrounds, screen sharing, breakout rooms, and webinar hosting. Free accounts can host unlimited 40-minute meetings with up to 100 participants.',
+   logo:'https://zoom.us/favicon.ico',
+   dl:{win:'https://zoom.us/client/latest/ZoomInstallerFull.exe',mac:'https://zoom.us/client/latest/Zoom.pkg',linux:'https://zoom.us/client/latest/zoom_amd64.deb'},
+   pkg:{win:'winget install Zoom.Zoom',mac:'brew install --cask zoom',linux:'pkg:zoom'}},
+
+  {id:'teams',    name:'Microsoft Teams',cat:'messaging',badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~130 MB',mac:'~140 MB',linux:'~125 MB'},
+   updated:'2025-05-01',website:'https://microsoft.com/teams',
+   desc:'Chat, calls, meetings, and Office 365 collaboration in one app.',
+   fullDesc:'Microsoft Teams is a collaboration platform included in Microsoft 365. It combines workplace chat, video meetings, file storage, and application integration. Teams is deeply integrated with SharePoint, OneDrive, and all Office apps, making it the standard for enterprise collaboration.',
+   logo:'https://www.microsoft.com/favicon.ico',
+   dl:{win:'https://go.microsoft.com/fwlink/p/?LinkID=2187327&clcid=0x409',mac:'https://go.microsoft.com/fwlink/p/?linkid=2187305',linux:'https://go.microsoft.com/fwlink/p/?linkid=2187360'},
+   pkg:{win:'winget install Microsoft.Teams',mac:'brew install --cask microsoft-teams',linux:'pkg:teams'}},
+
+  // DEVELOPER
+  {id:'vscode',   name:'VS Code',        cat:'dev',      badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~90 MB',mac:'~95 MB',linux:'~90 MB'},
+   updated:'2025-05-02',website:'https://code.visualstudio.com',
+   desc:'The world\'s most popular code editor. Free, fast, and endlessly extensible.',
+   fullDesc:'Visual Studio Code is a source-code editor made by Microsoft. It includes support for debugging, syntax highlighting, intelligent code completion (IntelliSense), snippets, code refactoring, and embedded Git. It has a rich extension marketplace with 50,000+ extensions for every language and tool.',
+   logo:'https://code.visualstudio.com/favicon.ico',
+   dl:{win:'https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user',mac:'https://code.visualstudio.com/sha/download?build=stable&os=darwin-universal',linux:'https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64'},
+   pkg:{win:'winget install Microsoft.VisualStudioCode',mac:'brew install --cask visual-studio-code',linux:'sudo apt install -y code'}},
+
+  {id:'git',      name:'Git',            cat:'dev',      badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~50 MB',mac:'~35 MB',linux:'~5 MB'},
+   updated:'2025-03-01',website:'https://git-scm.com',
+   desc:'The industry-standard distributed version control system.',
+   fullDesc:'Git is a free and open source distributed version control system designed to handle everything from small to very large projects. It was created by Linus Torvalds in 2005 for the Linux kernel. Git tracks changes in source code, enables branching, merging, and collaboration across teams.',
+   logo:'https://git-scm.com/favicon.ico',
+   dl:{win:'https://github.com/git-for-windows/git/releases/download/v2.45.0.windows.1/Git-2.45.0-64-bit.exe',mac:'https://sourceforge.net/projects/git-osx-installer/files/latest/download',linux:'pkg:git'},
+   pkg:{win:'winget install Git.Git',mac:'brew install git',linux:'sudo apt install -y git'}},
+
+  {id:'nodejs',   name:'Node.js',        cat:'dev',      badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~30 MB',mac:'~35 MB',linux:'~20 MB'},
+   updated:'2025-04-24',website:'https://nodejs.org',
+   desc:'JavaScript runtime for building servers, tools, and CLI apps.',
+   fullDesc:'Node.js is a cross-platform, open-source JavaScript runtime environment. It executes JavaScript code outside of a web browser using the V8 engine. Node.js lets developers use JavaScript for server-side scripting and is the foundation of the npm ecosystem with over 2 million packages.',
+   logo:'https://nodejs.org/favicon.ico',
+   versions:[
+     {label:'v20 LTS',tag:'LTS',dl:{win:'https://nodejs.org/dist/v20.14.0/node-v20.14.0-x64.msi',mac:'https://nodejs.org/dist/v20.14.0/node-v20.14.0.pkg',linux:'pkg:nodejs npm'},pkg:{win:'winget install OpenJS.NodeJS.LTS',mac:'brew install node@20',linux:'sudo apt install -y nodejs npm'}},
+     {label:'v22 Current',tag:'Latest',dl:{win:'https://nodejs.org/dist/v22.2.0/node-v22.2.0-x64.msi',mac:'https://nodejs.org/dist/v22.2.0/node-v22.2.0.pkg',linux:'pkg:nodejs'},pkg:{win:'winget install OpenJS.NodeJS',mac:'brew install node',linux:'sudo apt install -y nodejs'}},
+   ],
+   dl:{win:'https://nodejs.org/dist/v20.14.0/node-v20.14.0-x64.msi',mac:'https://nodejs.org/dist/v20.14.0/node-v20.14.0.pkg',linux:'pkg:nodejs npm'},
+   pkg:{win:'winget install OpenJS.NodeJS.LTS',mac:'brew install node@20',linux:'sudo apt install -y nodejs npm'}},
+
+  {id:'python',   name:'Python',         cat:'dev',      badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~25 MB',mac:'~40 MB',linux:'~5 MB'},
+   updated:'2025-04-25',website:'https://www.python.org',
+   desc:'The most popular programming language in the world. Essential for AI & data.',
+   fullDesc:'Python is a high-level, general-purpose programming language. Its design philosophy emphasizes code readability. Python is used in web development (Django, FastAPI), data science (pandas, NumPy), machine learning (TensorFlow, PyTorch), automation, scripting, and more. It has a vast standard library and ecosystem.',
+   logo:'https://www.python.org/favicon.ico',
+   versions:[
+     {label:'3.12 Stable',tag:'Stable',dl:{win:'https://www.python.org/ftp/python/3.12.3/python-3.12.3-amd64.exe',mac:'https://www.python.org/ftp/python/3.12.3/python-3.12.3-macos11.pkg',linux:'pkg:python3 python3-pip'},pkg:{win:'winget install Python.Python.3.12',mac:'brew install python@3.12',linux:'sudo apt install -y python3 python3-pip'}},
+     {label:'3.13 Beta',tag:'Beta',dl:{win:'https://www.python.org/ftp/python/3.13.0/python-3.13.0-amd64.exe',mac:'https://www.python.org/ftp/python/3.13.0/python-3.13.0-macos11.pkg',linux:'pkg:python3.13'},pkg:{win:'winget install Python.Python.3.13',mac:'brew install python@3.13',linux:'sudo apt install -y python3.13'}},
+   ],
+   dl:{win:'https://www.python.org/ftp/python/3.12.3/python-3.12.3-amd64.exe',mac:'https://www.python.org/ftp/python/3.12.3/python-3.12.3-macos11.pkg',linux:'pkg:python3 python3-pip'},
+   pkg:{win:'winget install Python.Python.3.12',mac:'brew install python@3.12',linux:'sudo apt install -y python3 python3-pip'}},
+
+  {id:'docker',   name:'Docker Desktop', cat:'dev',      badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~600 MB',mac:'~620 MB',linux:'~200 MB'},
+   updated:'2025-04-30',website:'https://www.docker.com',
+   desc:'Build, ship, and run containerised apps anywhere.',
+   fullDesc:'Docker Desktop is an easy-to-install application that enables you to build and share containerized applications and microservices. It includes Docker Engine, Docker CLI, Docker Compose, Docker Swarm, and Kubernetes. It is the industry standard for container-based development.',
+   logo:'https://www.docker.com/favicon.ico',
+   dl:{win:'https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe',mac:'https://desktop.docker.com/mac/main/arm64/Docker.dmg',linux:'pkg:docker.io docker-compose'},
+   pkg:{win:'winget install Docker.DockerDesktop',mac:'brew install --cask docker',linux:'sudo apt install -y docker.io docker-compose'}},
+
+  {id:'github',   name:'GitHub Desktop', cat:'dev',      badge:'free',os:['win','mac'],        hot:false,size:{win:'~85 MB',mac:'~90 MB'},
+   updated:'2025-04-15',website:'https://desktop.github.com',
+   desc:'A GUI for Git and GitHub — commit, branch, and PR without the terminal.',
+   fullDesc:'GitHub Desktop is a free, open source app that simplifies your Git and GitHub workflow. It provides a visual interface for cloning repositories, creating commits, branching, merging, and creating pull requests — all without needing to use the command line.',
+   logo:'https://github.githubassets.com/favicons/favicon.png',
+   dl:{win:'https://central.github.com/deployments/desktop/desktop/latest/win32',mac:'https://central.github.com/deployments/desktop/desktop/latest/darwin'},
+   pkg:{win:'winget install GitHub.GitHubDesktop',mac:'brew install --cask github'}},
+
+  {id:'postman',  name:'Postman',        cat:'dev',      badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~180 MB',mac:'~190 MB',linux:'~170 MB'},
+   updated:'2025-04-10',website:'https://www.postman.com',
+   desc:'The complete API testing and development platform.',
+   fullDesc:'Postman is an API platform for building and using APIs. It simplifies each step of the API lifecycle and streamlines collaboration. Postman lets you create, test, and monitor REST, SOAP, and GraphQL requests, generate API documentation, and mock APIs.',
+   logo:'https://www.postman.com/favicon.ico',
+   dl:{win:'https://dl.pstmn.io/download/latest/win64',mac:'https://dl.pstmn.io/download/latest/osx_64',linux:'https://dl.pstmn.io/download/latest/linux64'},
+   pkg:{win:'winget install Postman.Postman',mac:'brew install --cask postman',linux:'pkg:postman'}},
+
+  {id:'notepadpp',name:'Notepad++',      cat:'dev',      badge:'open',os:['win'],              hot:false,size:{win:'~5 MB'},
+   updated:'2025-02-20',website:'https://notepad-plus-plus.org',
+   desc:'Free, tiny, blazing-fast source code editor for Windows.',
+   fullDesc:'Notepad++ is a free source-code editor and Notepad replacement that supports several languages. It runs only on Windows. It provides syntax highlighting, code folding, multi-document and multi-view support, regular expression search/replace, and a large plugin ecosystem.',
+   logo:'https://notepad-plus-plus.org/favicon.ico',
+   dl:{win:'https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.6.5/npp.8.6.5.Installer.x64.exe'},
+   pkg:{win:'winget install Notepad++.Notepad++'}},
+
+  {id:'neovim',   name:'Neovim',         cat:'dev',      badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~10 MB',mac:'~8 MB',linux:'~5 MB'},
+   updated:'2025-04-05',website:'https://neovim.io',
+   desc:'Hyperextensible Vim — the modal editor loved by terminal power users.',
+   fullDesc:'Neovim is a refactored and extensible implementation of the Vim text editor. It focuses on extensibility and agility, with Lua scripting instead of VimL, an integrated LSP client for IDE-like features, tree-sitter for advanced syntax highlighting, and a thriving plugin ecosystem.',
+   logo:'https://neovim.io/favicon.ico',
+   dl:{win:'https://github.com/neovim/neovim/releases/download/v0.10.0/nvim-win64.msi',mac:'pkg:neovim',linux:'pkg:neovim'},
+   pkg:{win:'winget install Neovim.Neovim',mac:'brew install neovim',linux:'sudo apt install -y neovim'}},
+
+  {id:'sublimetext',name:'Sublime Text', cat:'dev',      badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~15 MB',mac:'~20 MB',linux:'~15 MB'},
+   updated:'2025-01-15',website:'https://www.sublimetext.com',
+   desc:'Sophisticated text editor for code. Lightning fast, infinitely customisable.',
+   fullDesc:'Sublime Text is a shareware cross-platform source code editor. It natively supports many programming languages and markup languages. Users can expand its functionality with plugins, mostly community-built and maintained under free-software licenses. It is known for its speed, the "Goto Anything" feature, and multi-cursor editing.',
+   logo:'https://www.sublimetext.com/favicon.ico',
+   dl:{win:'https://download.sublimetext.com/sublime_text_build_4169_x64_setup.exe',mac:'https://download.sublimetext.com/sublime_text_build_4169_mac.dmg',linux:'https://download.sublimetext.com/sublime-text_build-4169_amd64.deb'},
+   pkg:{win:'winget install SublimeHQ.SublimeText.4',mac:'brew install --cask sublime-text',linux:'pkg:sublime-text'}},
+
+  // MEDIA
+  {id:'vlc',      name:'VLC Media Player',cat:'media',   badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~40 MB',mac:'~45 MB',linux:'~30 MB'},
+   updated:'2024-11-15',website:'https://www.videolan.org/vlc',
+   desc:'Plays literally everything. The only media player you\'ll ever need.',
+   fullDesc:'VLC is a free and open-source cross-platform multimedia player and framework. It plays most multimedia files as well as DVDs, audio CDs, VCDs, and various streaming protocols. No codec packs required. It also handles DRM-free Blu-ray playback and supports a wide range of video filters and subtitle formats.',
+   logo:'https://www.videolan.org/favicon.ico',
+   dl:{win:'https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe',mac:'https://get.videolan.org/vlc/3.0.21/macosx/vlc-3.0.21-arm64.dmg',linux:'pkg:vlc'},
+   pkg:{win:'winget install VideoLAN.VLC',mac:'brew install --cask vlc',linux:'sudo apt install -y vlc'}},
+
+  {id:'spotify',  name:'Spotify',         cat:'media',   badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~100 MB',mac:'~110 MB',linux:'~100 MB'},
+   updated:'2025-04-28',website:'https://www.spotify.com',
+   desc:'Stream 100M+ songs, podcasts, and audiobooks.',
+   fullDesc:'Spotify is a digital music service that gives you access to millions of songs, podcasts, and audiobooks. The free tier includes ad-supported listening. Spotify Premium removes ads, enables offline listening, and provides higher quality audio. It includes features like Discover Weekly and collaborative playlists.',
+   logo:'https://open.spotify.com/favicon.ico',
+   dl:{win:'https://download.scdn.co/SpotifySetup.exe',mac:'https://download.scdn.co/SpotifyInstaller.zip',linux:'pkg:spotify-client'},
+   pkg:{win:'winget install Spotify.Spotify',mac:'brew install --cask spotify',linux:'sudo apt install -y spotify-client'}},
+
+  {id:'handbrake',name:'HandBrake',       cat:'media',   badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~15 MB',mac:'~18 MB',linux:'~15 MB'},
+   updated:'2024-09-01',website:'https://handbrake.fr',
+   desc:'Open-source video transcoder — convert any video to any format.',
+   fullDesc:'HandBrake is a free and open-source transcoder for digital video files. It converts video from one format to another including MP4, MKV, and WebM. It supports H.264, H.265 (HEVC), AV1, VP8, and many other codecs. It includes built-in presets for devices like phones, tablets, and game consoles.',
+   logo:'https://handbrake.fr/img/favicon.ico',
+   dl:{win:'https://handbrake.fr/rotation.php?file=HandBrake-1.8.0-x86_64-Win_GUI.exe',mac:'https://handbrake.fr/rotation.php?file=HandBrake-1.8.0-arm64.dmg',linux:'pkg:handbrake'},
+   pkg:{win:'winget install HandBrake.HandBrake',mac:'brew install --cask handbrake',linux:'sudo apt install -y handbrake'}},
+
+  {id:'kodi',     name:'Kodi',            cat:'media',   badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~90 MB',mac:'~95 MB',linux:'~80 MB'},
+   updated:'2024-06-20',website:'https://kodi.tv',
+   desc:'Turn any device into a full home theater media center.',
+   fullDesc:'Kodi is a free and open-source media player software application. It is available for multiple operating systems and hardware platforms. Kodi is designed as a home theater PC application, supporting local and network media playback, streaming via add-ons, and a 10-foot interface designed for TV viewing.',
+   logo:'https://kodi.tv/favicon.ico',
+   dl:{win:'https://mirrors.kodi.tv/releases/windows/win64/kodi-21.1-Omega-x64.exe',mac:'https://mirrors.kodi.tv/releases/darwin/arm64/kodi-21.1-Omega-arm64.dmg',linux:'pkg:kodi'},
+   pkg:{win:'winget install XBMCFoundation.Kodi',mac:'brew install --cask kodi',linux:'sudo apt install -y kodi'}},
+
+  {id:'foobar',   name:'foobar2000',      cat:'media',   badge:'free',os:['win','mac'],        hot:false,size:{win:'~5 MB',mac:'~15 MB'},
+   updated:'2025-01-10',website:'https://www.foobar2000.org',
+   desc:'Advanced audio player with zero bloat. Audiophile approved.',
+   fullDesc:'foobar2000 is an advanced freeware audio player for Windows and macOS. It supports a wide range of audio formats, has a highly customizable interface via components (plugins), supports gapless playback, ReplayGain, custom DSP, and handles large libraries efficiently.',
+   logo:'https://www.foobar2000.org/favicon.ico',
+   dl:{win:'https://www.foobar2000.org/getfile/afc5620ed13e38bccbc0a5756b8a8e48/foobar2000_v2.1.5.exe',mac:'https://www.foobar2000.org/getfile/d85e69de02c93aeab62a0d12c1e29b12/foobar2000-2.3-x86_64.dmg'},
+   pkg:{win:'winget install PeterPawlowski.foobar2000',mac:'brew install --cask foobar2000'}},
+
+  // CREATIVE
+  {id:'gimp',     name:'GIMP',            cat:'creative',badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~250 MB',mac:'~260 MB',linux:'~100 MB'},
+   updated:'2024-10-08',website:'https://www.gimp.org',
+   desc:'Professional open-source image editor — the free alternative to Photoshop.',
+   fullDesc:'GIMP (GNU Image Manipulation Program) is a free and open-source raster graphics editor. It is used for image retouching, editing, and composition. GIMP supports layers, masks, scripting via Script-Fu, and has an extensible plugin system. It is a powerful alternative to Adobe Photoshop.',
+   logo:'https://www.gimp.org/images/wilber16.png',
+   dl:{win:'https://download.gimp.org/gimp/v2.10/windows/gimp-2.10.38-setup.exe',mac:'https://download.gimp.org/gimp/v2.10/osx/gimp-2.10.38-x86_64.dmg',linux:'pkg:gimp'},
+   pkg:{win:'winget install GIMP.GIMP',mac:'brew install --cask gimp',linux:'sudo apt install -y gimp'}},
+
+  {id:'obs',      name:'OBS Studio',      cat:'creative',badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~180 MB',mac:'~190 MB',linux:'~100 MB'},
+   updated:'2025-03-12',website:'https://obsproject.com',
+   desc:'Free, professional screen recording and live streaming software.',
+   fullDesc:'OBS Studio is a free and open-source screen recorder and live-streaming software. It supports real-time capture, scene composition, encoding, recording, and broadcasting via RTMP to platforms like Twitch, YouTube, and Facebook. It has a powerful plugin ecosystem and virtual camera support.',
+   logo:'https://obsproject.com/favicon.ico',
+   dl:{win:'https://github.com/obsproject/obs-studio/releases/download/30.1.2/OBS-Studio-30.1.2-Windows.exe',mac:'https://github.com/obsproject/obs-studio/releases/download/30.1.2/obs-studio-30.1.2-macos-apple.dmg',linux:'pkg:obs-studio'},
+   pkg:{win:'winget install OBSProject.OBSStudio',mac:'brew install --cask obs',linux:'sudo apt install -y obs-studio'}},
+
+  {id:'blender',  name:'Blender',         cat:'creative',badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~340 MB',mac:'~360 MB',linux:'~230 MB'},
+   updated:'2025-03-28',website:'https://www.blender.org',
+   desc:'World-class 3D modeling, animation, VFX, and rendering suite.',
+   fullDesc:'Blender is a free and open source 3D creation suite. It supports the entirety of the 3D pipeline — modeling, rigging, animation, simulation, rendering, compositing, and motion tracking. It includes Cycles and EEVEE rendering engines, a built-in video editor, Python scripting, and is used in films and games worldwide.',
+   logo:'https://www.blender.org/favicon.ico',
+   dl:{win:'https://www.blender.org/download/release/Blender4.1/blender-4.1.1-windows-x64.msi',mac:'https://www.blender.org/download/release/Blender4.1/blender-4.1.1-macos-arm64.dmg',linux:'pkg:blender'},
+   pkg:{win:'winget install BlenderFoundation.Blender',mac:'brew install --cask blender',linux:'sudo apt install -y blender'}},
+
+  {id:'audacity', name:'Audacity',        cat:'creative',badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~35 MB',mac:'~40 MB',linux:'~30 MB'},
+   updated:'2025-02-14',website:'https://www.audacityteam.org',
+   desc:'Free, cross-platform audio editor and recorder. Record, cut, mix.',
+   fullDesc:'Audacity is a free and open-source digital audio editor and recording application. It supports recording from microphones or mixers, editing with cut/copy/paste, multi-track mixing, noise reduction, and exporting to MP3, WAV, FLAC, and more. Great for podcasts, music, and voice-overs.',
+   logo:'https://www.audacityteam.org/favicon.ico',
+   dl:{win:'https://github.com/audacity/audacity/releases/download/Audacity-3.5.1/audacity-win-3.5.1-64bit.exe',mac:'https://github.com/audacity/audacity/releases/download/Audacity-3.5.1/audacity-macOS-3.5.1-arm64.dmg',linux:'pkg:audacity'},
+   pkg:{win:'winget install Audacity.Audacity',mac:'brew install --cask audacity',linux:'sudo apt install -y audacity'}},
+
+  {id:'figma',    name:'Figma',           cat:'creative',badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~80 MB',mac:'~85 MB',linux:'~80 MB'},
+   updated:'2025-04-22',website:'https://www.figma.com',
+   desc:'Collaborative interface design tool. Design, prototype, and handoff.',
+   fullDesc:'Figma is a web-based vector graphics editor and prototyping tool. It is primarily browser-based, with additional offline features enabled by desktop applications. Figma is primarily used for UI/UX design, real-time collaboration, prototyping, and design system management.',
+   logo:'https://www.figma.com/favicon.ico',
+   dl:{win:'https://desktop.figma.com/win/FigmaSetup.exe',mac:'https://desktop.figma.com/mac/Figma.dmg',linux:'https://desktop.figma.com/linux/Figma.deb'},
+   pkg:{win:'winget install Figma.Figma',mac:'brew install --cask figma',linux:'pkg:figma-linux'}},
+
+  {id:'shotcut',  name:'Shotcut',         cat:'creative',badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~130 MB',mac:'~140 MB',linux:'~90 MB'},
+   updated:'2025-02-28',website:'https://shotcut.org',
+   desc:'Free, open-source, cross-platform video editor — no watermark.',
+   fullDesc:'Shotcut is a free, open source, cross-platform video editor. It supports native timeline editing with no import required, a wide range of formats via FFmpeg, 4K resolutions, network stream playback, audio filters, and a growing list of video effects and transitions.',
+   logo:'https://shotcut.org/favicon.ico',
+   dl:{win:'https://github.com/mltframework/shotcut/releases/download/v24.04.28/shotcut-win64-240428.exe',mac:'https://github.com/mltframework/shotcut/releases/download/v24.04.28/shotcut-macos-240428.dmg',linux:'pkg:shotcut'},
+   pkg:{win:'winget install Meltytech.Shotcut',mac:'brew install --cask shotcut',linux:'sudo apt install -y shotcut'}},
+
+  {id:'kdenlive', name:'Kdenlive',        cat:'creative',badge:'open',os:['win','linux'],      hot:false,size:{win:'~200 MB',linux:'~100 MB'},
+   updated:'2025-03-08',website:'https://kdenlive.org',
+   desc:'Powerful open-source video editor from KDE — professional features, free price.',
+   fullDesc:'Kdenlive is a free and open source video editor. It is based on Qt and the KDE Frameworks libraries. Its main target platform is GNU/Linux and it also works on BSD. It supports a wide range of formats, multi-track editing, keyframing, effects, transitions, and proxies for smooth 4K editing.',
+   logo:'https://kdenlive.org/wp-content/uploads/2019/01/kdenlive-logo.png',
+   dl:{win:'https://download.kde.org/stable/kdenlive/24.02.2/kdenlive-24.02.2.exe',linux:'pkg:kdenlive'},
+   pkg:{win:'winget install KDE.Kdenlive',linux:'sudo apt install -y kdenlive'}},
+
+  // UTILITIES
+  {id:'7zip',     name:'7-Zip',           cat:'utilities',badge:'open',os:['win'],             hot:true, size:{win:'~2 MB'},
+   updated:'2024-11-14',website:'https://www.7-zip.org',
+   desc:'Tiny, free file archiver. The best compression ratio on the market.',
+   fullDesc:'7-Zip is a free and open-source file archiver. It supports the 7z format which provides a high compression ratio, as well as ZIP, RAR, TAR, GZ, ISO, and many more. The 7z format achieves 30-70% better compression than ZIP format. 7-Zip integrates into Windows Explorer.',
+   logo:'https://www.7-zip.org/favicon.ico',
+   dl:{win:'https://www.7-zip.org/a/7z2401-x64.exe'},
+   pkg:{win:'winget install 7zip.7zip'}},
+
+  {id:'rufus',    name:'Rufus',           cat:'utilities',badge:'open',os:['win'],             hot:true, size:{win:'~1.5 MB'},
+   updated:'2025-01-20',website:'https://rufus.ie',
+   desc:'Create bootable USB drives from ISO files — tiny and insanely fast.',
+   fullDesc:'Rufus is a small utility that helps format and create bootable USB flash drives. It is particularly useful for creating bootable USB drives from ISO files for Windows and Linux installations. Rufus is notably faster than most competing tools and requires no installation.',
+   logo:'https://rufus.ie/favicon.ico',
+   dl:{win:'https://github.com/pbatard/rufus/releases/download/v4.5/rufus-4.5.exe'},
+   pkg:{win:'winget install Rufus.Rufus'}},
+
+  {id:'powertoys',name:'PowerToys',       cat:'utilities',badge:'open',os:['win'],             hot:true, size:{win:'~240 MB'},
+   updated:'2025-04-16',website:'https://github.com/microsoft/PowerToys',
+   desc:'Microsoft\'s suite of power tools — FancyZones, PowerToys Run, Peek, and more.',
+   fullDesc:'Microsoft PowerToys is a set of utilities for power users to tune and streamline their Windows experience for greater productivity. It includes FancyZones for window management, PowerToys Run (a launcher), Color Picker, Image Resizer, Keyboard Manager, File Explorer add-ons, and more.',
+   logo:'https://www.microsoft.com/favicon.ico',
+   dl:{win:'https://github.com/microsoft/PowerToys/releases/download/v0.82.1/PowerToysSetup-0.82.1-x64.exe'},
+   pkg:{win:'winget install Microsoft.PowerToys'}},
+
+  {id:'everything',name:'Everything',    cat:'utilities',badge:'free',os:['win'],             hot:true, size:{win:'~1.5 MB'},
+   updated:'2024-05-01',website:'https://www.voidtools.com',
+   desc:'Find any file instantly — indexes your entire drive in seconds.',
+   fullDesc:'Everything is a filename search engine for Windows that locates files and folders by name instantly. Unlike Windows Search, Everything indexes only the filenames rather than file contents, making it extremely fast. It builds a complete index of your drive in seconds and updates in real time.',
+   logo:'https://www.voidtools.com/favicon.ico',
+   dl:{win:'https://www.voidtools.com/Everything-1.4.1.1026.x64-Setup.exe'},
+   pkg:{win:'winget install voidtools.Everything'}},
+
+  {id:'sharex',   name:'ShareX',         cat:'utilities',badge:'open',os:['win'],             hot:false,size:{win:'~7 MB'},
+   updated:'2024-12-01',website:'https://getsharex.com',
+   desc:'Advanced screenshot tool — capture, annotate, and share in seconds.',
+   fullDesc:'ShareX is a free and open source program for Windows that lets you capture or record any area of your screen and share it with a single press of a key. It also allows you to upload images, text, or other types of files to many supported destinations. Includes a powerful annotation tool.',
+   logo:'https://getsharex.com/favicon.ico',
+   dl:{win:'https://github.com/ShareX/ShareX/releases/download/v16.0.1/ShareX-16.0.1-setup.exe'},
+   pkg:{win:'winget install ShareX.ShareX'}},
+
+  {id:'cpu-z',    name:'CPU-Z',          cat:'utilities',badge:'free',os:['win'],             hot:false,size:{win:'~2 MB'},
+   updated:'2025-01-08',website:'https://www.cpuid.com/softwares/cpu-z.html',
+   desc:'Detailed hardware information about your CPU, RAM, motherboard, and GPU.',
+   fullDesc:'CPU-Z is a freeware system profiling and monitoring application. It gathers information on some of the main devices of your system: CPU name, codename, architecture, and speed; mainboard and chipset; memory type, size, timings, and module specifications; and real-time monitoring of frequency.',
+   logo:'https://www.cpuid.com/favicon.ico',
+   dl:{win:'https://download.cpuid.com/cpu-z/cpu-z_2.09-en.exe'},
+   pkg:{win:'winget install CPUID.CPU-Z'}},
+
+  {id:'bitwarden',name:'Bitwarden',      cat:'security', badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~90 MB',mac:'~95 MB',linux:'~90 MB'},
+   updated:'2025-04-30',website:'https://bitwarden.com',
+   desc:'Secure, open-source password manager. Self-host or use their cloud.',
+   fullDesc:'Bitwarden is a free and open-source password management service. It stores sensitive information like website credentials in an encrypted vault. The platform offers a variety of client applications including a web interface, desktop apps, browser extensions, and mobile apps.',
+   logo:'https://bitwarden.com/favicon.ico',
+   dl:{win:'https://vault.bitwarden.com/download/?app=desktop&platform=windows',mac:'https://vault.bitwarden.com/download/?app=desktop&platform=macos',linux:'https://vault.bitwarden.com/download/?app=desktop&platform=linux'},
+   pkg:{win:'winget install Bitwarden.Bitwarden',mac:'brew install --cask bitwarden',linux:'pkg:bitwarden'}},
+
+  {id:'keepassxc',name:'KeePassXC',     cat:'security', badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~30 MB',mac:'~35 MB',linux:'~20 MB'},
+   updated:'2025-01-22',website:'https://keepassxc.org',
+   desc:'Local, offline password manager. Your passwords never leave your device.',
+   fullDesc:'KeePassXC is a free and open-source cross-platform password manager. Unlike cloud-based managers, it stores your passwords in an encrypted local database file. It is a community fork of KeePassX with active development, browser integration, SSH agent support, and TOTP generation.',
+   logo:'https://keepassxc.org/favicon.ico',
+   dl:{win:'https://github.com/keepassxreboot/keepassxc/releases/download/2.7.8/KeePassXC-2.7.8-Win64.msi',mac:'https://github.com/keepassxreboot/keepassxc/releases/download/2.7.8/KeePassXC-2.7.8.dmg',linux:'pkg:keepassxc'},
+   pkg:{win:'winget install KeePassXCTeam.KeePassXC',mac:'brew install --cask keepassxc',linux:'sudo apt install -y keepassxc'}},
+
+  {id:'protonvpn',name:'ProtonVPN',      cat:'security', badge:'free',os:['win','mac','linux'],hot:false,size:{win:'~90 MB',mac:'~95 MB',linux:'~80 MB'},
+   updated:'2025-04-08',website:'https://protonvpn.com',
+   desc:'Privacy-first VPN from the makers of ProtonMail. Free tier available.',
+   fullDesc:'ProtonVPN is a VPN service developed by Proton AG, the company behind ProtonMail. It has a unique free tier with no data limits, no logging, and no ads. ProtonVPN routes traffic through Switzerland and uses its Secure Core architecture to protect users in high-risk situations.',
+   logo:'https://protonvpn.com/favicon.ico',
+   dl:{win:'https://protonvpn.com/download/ProtonVPN_v3.3.1_x64.exe',mac:'https://protonvpn.com/download/ProtonVPN_mac_v3.3.1.dmg',linux:'pkg:proton-vpn-gnome-desktop'},
+   pkg:{win:'winget install ProtonTechnologies.ProtonVPN',mac:'brew install --cask protonvpn',linux:'sudo apt install -y protonvpn'}},
+
+  {id:'malwarebytes',name:'Malwarebytes',cat:'security', badge:'free',os:['win','mac'],        hot:true, size:{win:'~150 MB',mac:'~160 MB'},
+   updated:'2025-05-01',website:'https://www.malwarebytes.com',
+   desc:'Anti-malware that finds what your antivirus misses.',
+   fullDesc:'Malwarebytes is an anti-malware software. It scans, detects and removes malware. The free version can detect and remove malware after an infection. The premium version adds real-time protection, web protection, anti-ransomware, and exploit protection.',
+   logo:'https://www.malwarebytes.com/favicon.ico',
+   dl:{win:'https://data-cdn.mbamupdates.com/consumer/installer/MBSetup.exe',mac:'https://downloads.malwarebytes.com/file/mb4_mac'},
+   pkg:{win:'winget install Malwarebytes.Malwarebytes',mac:'brew install --cask malwarebytes'}},
+
+  // AI
+  {id:'ollama',   name:'Ollama',         cat:'ai',       badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~200 MB',mac:'~200 MB',linux:'~50 MB'},
+   updated:'2025-05-02',website:'https://ollama.com',
+   desc:'Run llama3, mistral, gemma & 100+ LLMs locally in one command.',
+   fullDesc:'Ollama lets you run large language models locally on your machine. It provides a simple CLI and REST API to pull, run, and manage models. Supported models include Llama 3, Mistral, Gemma, Phi-3, CodeLlama, and many more. Think of it as Docker, but for LLMs.',
+   logo:'https://ollama.com/favicon.ico',
+   dl:{win:'https://ollama.com/download/OllamaSetup.exe',mac:'https://ollama.com/download/Ollama-darwin.zip',linux:'https://ollama.com/download/ollama-linux-amd64.tgz'},
+   pkg:{win:'winget install Ollama.Ollama',mac:'brew install ollama',linux:'pkg:ollama'}},
+
+  {id:'lmstudio', name:'LM Studio',      cat:'ai',       badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~300 MB',mac:'~310 MB',linux:'~290 MB'},
+   updated:'2025-04-25',website:'https://lmstudio.ai',
+   desc:'The easiest way to run local LLMs — a beautiful desktop UI.',
+   fullDesc:'LM Studio is a desktop application for discovering, downloading, and running local large language models. It supports any model from Hugging Face, has a Chat UI similar to ChatGPT, runs a local OpenAI-compatible server, and supports GPU acceleration on Apple Silicon, NVIDIA, and AMD GPUs.',
+   logo:'https://lmstudio.ai/favicon.ico',
+   dl:{win:'https://releases.lmstudio.ai/windows/x86/latest/LM-Studio-Setup.exe',mac:'https://releases.lmstudio.ai/mac/arm64/latest/LM-Studio-arm64.dmg',linux:'https://releases.lmstudio.ai/linux/x86/latest/LM-Studio-linux-x64.AppImage'},
+   pkg:{win:'winget install ElementLabs.LMStudio',mac:'brew install --cask lm-studio',linux:'pkg:lm-studio'}},
+
+  {id:'jan',      name:'Jan',            cat:'ai',       badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~200 MB',mac:'~210 MB',linux:'~190 MB'},
+   updated:'2025-04-10',website:'https://jan.ai',
+   desc:'Open-source, fully offline AI assistant. 100% local, 100% private.',
+   fullDesc:'Jan is an open-source ChatGPT alternative that runs entirely on your local machine. It supports various model families and formats, and provides a clean chat UI. Jan connects to local engines (llama.cpp, TensorRT-LLM) and remote APIs. All conversations stay on your device.',
+   logo:'https://jan.ai/favicon.ico',
+   dl:{win:'https://github.com/janhq/jan/releases/latest/download/jan-win-x64.exe',mac:'https://github.com/janhq/jan/releases/latest/download/jan-mac-arm64.dmg',linux:'https://github.com/janhq/jan/releases/latest/download/jan-linux-x86_64.AppImage'},
+   pkg:{win:'winget install Jan.Jan',mac:'brew install --cask jan',linux:'pkg:jan'}},
+
+  {id:'anythingllm',name:'AnythingLLM',  cat:'ai',       badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~250 MB',mac:'~260 MB',linux:'~240 MB'},
+   updated:'2025-04-28',website:'https://anythingllm.com',
+   desc:'Chat with your documents and files using any local or cloud LLM.',
+   fullDesc:'AnythingLLM is an all-in-one desktop AI application that allows you to turn any document, resource, or piece of content into context that any LLM can use as reference. It supports local models via Ollama, LM Studio, or remote APIs. Features include RAG pipelines, agents, and multi-user support.',
+   logo:'https://anythingllm.com/favicon.ico',
+   dl:{win:'https://cdn.useanything.com/latest/AnythingLLMDesktop.exe',mac:'https://cdn.useanything.com/latest/AnythingLLMDesktop.dmg',linux:'https://cdn.useanything.com/latest/AnythingLLMDesktop.AppImage'},
+   pkg:{win:'winget install Mintplex.AnythingLLM',mac:'brew install --cask anythingllm',linux:'pkg:anythingllm'}},
+
+  {id:'pinokio',  name:'Pinokio',        cat:'ai',       badge:'open',os:['win','mac','linux'],hot:true, size:{win:'~150 MB',mac:'~155 MB',linux:'~145 MB'},
+   updated:'2025-03-20',website:'https://pinokio.computer',
+   desc:'One-click installer for any AI app — Stable Diffusion, ComfyUI, and 500+ more.',
+   fullDesc:'Pinokio is a browser-based AI application runner. It can automatically install and run AI apps like Stable Diffusion, ComfyUI, Auto1111, Oobabooga, and hundreds more — all with a single click. It handles all Python dependencies, model downloads, and environment setup automatically.',
+   logo:'https://pinokio.computer/favicon.ico',
+   dl:{win:'https://github.com/pinokiocomputer/pinokio/releases/latest/download/Pinokio_Setup.exe',mac:'https://github.com/pinokiocomputer/pinokio/releases/latest/download/Pinokio.dmg',linux:'https://github.com/pinokiocomputer/pinokio/releases/latest/download/Pinokio.AppImage'},
+   pkg:{win:'winget install Pinokio.Pinokio',mac:'brew install --cask pinokio',linux:'pkg:pinokio'}},
+
+  {id:'gpt4all',  name:'GPT4All',        cat:'ai',       badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~200 MB',mac:'~200 MB',linux:'~200 MB'},
+   updated:'2025-04-01',website:'https://gpt4all.io',
+   desc:'100% local LLMs — completely private, no internet, no cloud.',
+   fullDesc:'GPT4All is a free-to-use, locally running, privacy-aware chatbot. No GPU required, runs on CPU. It supports multiple models including Llama 3, Mistral, and Falcon. All chat history and data stays on your device. Developed by Nomic AI.',
+   logo:'https://gpt4all.io/favicon.ico',
+   dl:{win:'https://gpt4all.io/installers/gpt4all-installer-win64.exe',mac:'https://gpt4all.io/installers/gpt4all-installer-darwin.dmg',linux:'https://gpt4all.io/installers/gpt4all-installer-linux.run'},
+   pkg:{win:'winget install NomicAI.GPT4All',mac:'brew install --cask gpt4all',linux:'pkg:gpt4all'}},
+
+  // GAMING
+  {id:'steam',    name:'Steam',          cat:'gaming',   badge:'free',os:['win','mac','linux'],hot:true, size:{win:'~3 MB',mac:'~4 MB',linux:'~3 MB'},
+   updated:'2025-04-30',website:'https://store.steampowered.com',
+   desc:'The world\'s largest PC game store — 50,000+ games, community, and sales.',
+   fullDesc:'Steam is a video game digital distribution service and storefront developed by Valve. It provides game download and automatic update services, digital rights management (DRM), server browsing, matchmaking, online multiplayer, friends lists, achievements, and a community marketplace.',
+   logo:'https://store.steampowered.com/favicon.ico',
+   dl:{win:'https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe',mac:'https://cdn.cloudflare.steamstatic.com/client/installer/steam.dmg',linux:'pkg:steam'},
+   pkg:{win:'winget install Valve.Steam',mac:'brew install --cask steam',linux:'sudo apt install -y steam'}},
+
+  {id:'epicgames',name:'Epic Games',     cat:'gaming',   badge:'free',os:['win','mac'],        hot:true, size:{win:'~60 MB',mac:'~65 MB'},
+   updated:'2025-04-15',website:'https://store.epicgames.com',
+   desc:'Free weekly AAA games + Fortnite, Rocket League, and the Unreal Engine.',
+   fullDesc:'The Epic Games Launcher is the desktop app for accessing Epic Games\' store. Epic gives away free games every week. It also hosts major free-to-play titles like Fortnite and Rocket League, and is the distribution platform for games made with Unreal Engine.',
+   logo:'https://epicgames.com/favicon.ico',
+   dl:{win:'https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicInstaller-15.17.1.msi',mac:'https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicInstaller-15.17.1.dmg'},
+   pkg:{win:'winget install EpicGames.EpicGamesLauncher',mac:'brew install --cask epic-games'}},
+
+  {id:'heroic',   name:'Heroic Launcher',cat:'gaming',   badge:'open',os:['win','mac','linux'],hot:false,size:{win:'~120 MB',mac:'~125 MB',linux:'~110 MB'},
+   updated:'2025-04-18',website:'https://heroicgameslauncher.com',
+   desc:'Open-source launcher for Epic Games, GOG, and Amazon Prime Gaming.',
+   fullDesc:'Heroic Games Launcher is a free and open source game launcher for GOG, Epic Games, and Amazon Prime Gaming. It is an alternative to the official launchers, with a clean UI, Wine/Proton support for Linux and macOS, and import for already-installed games.',
+   logo:'https://heroicgameslauncher.com/favicon.ico',
+   dl:{win:'https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v2.15.0/Heroic-2.15.0-Setup.exe',mac:'https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v2.15.0/Heroic-2.15.0.dmg',linux:'https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v2.15.0/Heroic-2.15.0.AppImage'},
+   pkg:{win:'winget install HeroicGamesLauncher.HeroicGamesLauncher',mac:'brew install --cask heroic',linux:'pkg:heroic'}},
+
+  {id:'lutris',   name:'Lutris',         cat:'gaming',   badge:'open',os:['linux'],            hot:false,size:{linux:'~10 MB'},
+   updated:'2025-02-10',website:'https://lutris.net',
+   desc:'Open gaming platform for Linux — run any game from any source.',
+   fullDesc:'Lutris is an open gaming platform for Linux. It helps install and manage games from all sources: Steam, Epic Games, GOG, Humble Bundle, and standalone installers. Lutris uses Wine, Proton, and other compatibility layers to run Windows games on Linux.',
+   logo:'https://lutris.net/favicon.ico',
+   dl:{linux:'pkg:lutris'},
+   pkg:{linux:'sudo apt install -y lutris'}},
+];
+
+/* ═══════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════ */
+const PACKS = {
+  win:[
+    {id:'fresh',    label:'Fresh PC Setup',  icon:'🖥️',cls:'fresh',   ids:['chrome','7zip','vlc','notepadpp','everything','malwarebytes','bitwarden']},
+    {id:'dev',      label:'Developer Kit',   icon:'⌨️', cls:'dev',     ids:['vscode','git','nodejs','python','docker','github','postman']},
+    {id:'creative', label:'Creator Bundle',  icon:'🎨',cls:'creative', ids:['gimp','obs','audacity','blender','shotcut','figma']},
+    {id:'gamer',    label:'Gaming Setup',    icon:'🎮',cls:'gamer',    ids:['steam','epicgames','discord']},
+    {id:'ai',       label:'Local AI Kit',    icon:'🤖',cls:'ai',       ids:['ollama','lmstudio','anythingllm','pinokio']},
+    {id:'privacy',  label:'Privacy Pack',    icon:'🔒',cls:'privacy',  ids:['firefox','bitwarden','protonvpn','malwarebytes']},
+  ],
+  mac:[
+    {id:'fresh',    label:'Fresh Mac Setup', icon:'🍎',cls:'fresh',    ids:['chrome','vlc','spotify','bitwarden','malwarebytes']},
+    {id:'dev',      label:'Developer Kit',   icon:'⌨️', cls:'dev',     ids:['vscode','git','nodejs','python','docker','postman']},
+    {id:'creative', label:'Creator Bundle',  icon:'🎨',cls:'creative', ids:['gimp','obs','audacity','blender','figma','shotcut']},
+    {id:'ai',       label:'Local AI Kit',    icon:'🤖',cls:'ai',       ids:['ollama','lmstudio','jan','anythingllm']},
+    {id:'privacy',  label:'Privacy Pack',    icon:'🔒',cls:'privacy',  ids:['firefox','bitwarden','protonvpn','keepassxc']},
+  ],
+  linux:[
+    {id:'fresh',    label:'Fresh Linux Setup',icon:'🐧',cls:'fresh',   ids:['firefox','vlc','telegram','bitwarden']},
+    {id:'dev',      label:'Developer Kit',    icon:'⌨️',cls:'dev',     ids:['vscode','git','nodejs','python','docker','neovim']},
+    {id:'creative', label:'Creator Bundle',   icon:'🎨',cls:'creative',ids:['gimp','obs','audacity','blender','kdenlive']},
+    {id:'ai',       label:'Local AI Kit',     icon:'🤖',cls:'ai',      ids:['ollama','lmstudio','jan','anythingllm']},
+    {id:'privacy',  label:'Privacy Pack',     icon:'🔒',cls:'privacy', ids:['firefox','bitwarden','protonvpn','keepassxc']},
+  ],
+};
+const OS_META={
+  win:  {label:'Windows',chip:'🪟 Windows',chipCls:'win', step3:'Runs silently — no prompts, no toolbars'},
+  mac:  {label:'macOS',  chip:'🍎 macOS',  chipCls:'mac', step3:'Open the .dmg and drag to Applications'},
+  linux:{label:'Linux',  chip:'🐧 Linux',  chipCls:'linux',step3:'Copy the terminal command and run it'},
+};
+const CAT_META={
+  browsers:{icon:'🌐',label:'Browsers'},messaging:{icon:'💬',label:'Messaging'},
+  dev:{icon:'⚙️',label:'Developer'},    media:{icon:'🎬',label:'Media'},
+  creative:{icon:'🎨',label:'Creative'},utilities:{icon:'🛠',label:'Utilities'},
+  security:{icon:'🔒',label:'Security'},gaming:{icon:'🎮',label:'Gaming'},
+  ai:{icon:'🤖',label:'AI Apps'},
+};
+const PILL_SVG={
+  win:`<svg viewBox="0 0 16 16"><path fill="#0078d4" d="M0 2.2l6.5-.9v6.3H0z"/><path fill="#0078d4" d="M7.3 1.2L16 0v7.7H7.3z"/><path fill="#0078d4" d="M0 8.3h6.5v6.3L0 13.8z"/><path fill="#0078d4" d="M7.3 8.3H16v7.7l-8.7-1.2z"/></svg>`,
+  mac:`<svg viewBox="0 0 16 16"><path fill="#1d1d1f" d="M11.8 8.5c0-1.7 1.4-2.6 1.5-2.6-.8-1.2-2.1-1.3-2.5-1.4-1.1-.1-2.1.6-2.6.6-.5 0-1.4-.6-2.3-.6-1.2 0-2.2.7-2.8 1.7-1.2 2.1-.3 5.2.9 6.9.6.8 1.3 1.8 2.2 1.7.9 0 1.2-.6 2.2-.6 1 0 1.3.6 2.2.5.9 0 1.5-.8 2.1-1.7.7-1 .9-1.9 1-1.9 0 0-1.9-.7-1.9-2.6zm-1.8-4.8c.5-.6.8-1.4.7-2.2-.7 0-1.5.5-2 1-.4.5-.8 1.3-.7 2.1.8.1 1.5-.4 2-1z"/></svg>`,
+  linux:`<svg viewBox="0 0 16 16"><ellipse cx="8" cy="10" rx="4.3" ry="5" fill="#1a1a1a"/><ellipse cx="8" cy="10.8" rx="2.7" ry="3.3" fill="#f5f0e0"/><ellipse cx="8" cy="4" rx="3.3" ry="3.3" fill="#1a1a1a"/><ellipse cx="8" cy="4.7" rx="2" ry="1.7" fill="#f5c842"/><circle cx="7" cy="3.3" r=".7" fill="white"/><circle cx="7.2" cy="3.5" r=".35" fill="#1a1a1a"/><circle cx="9" cy="3.3" r=".7" fill="white"/><circle cx="9.2" cy="3.5" r=".35" fill="#1a1a1a"/><ellipse cx="8" cy="5.2" rx=".8" ry=".5" fill="#f5932a"/></svg>`,
+};
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let OS='win',CAT='all',Q='',SEL=new Set();
+// per-app chosen version index
+const APP_VER={};
+let POP_APP=null; // currently open popover app id
+
+const C=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+const gc=n=>C[n.charCodeAt(0)%C.length];
+const gi=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+/* ════ UPDATED BADGE ════ */
+function updatedBadge(dateStr){
+  if(!dateStr) return {cls:'',label:'—'};
+  const d=new Date(dateStr), now=new Date();
+  const days=Math.floor((now-d)/(1000*60*60*24));
+  if(days<60)  return {cls:'',    label:`Updated ${days<7?days+'d':Math.floor(days/7)+'w'} ago`};
+  if(days<180) return {cls:'old', label:`Updated ${Math.floor(days/30)}mo ago`};
+  return {cls:'stale',label:`Updated ${Math.floor(days/365)}y ago`};
+}
+
+/* ════ SPLASH COUNTS ════ */
+function setSplashCounts(){
+  ['win','mac','linux'].forEach(os=>{
+    document.getElementById(os+'Cnt').textContent=APPS.filter(a=>a.os.includes(os)).length+' apps';
+  });
+}
+
+/* ════ PICK OS ════ */
+function pickOS(os){
+  OS=os; SEL.clear(); CAT='all'; Q='';
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchClear').classList.remove('show');
+  const m=OS_META[os];
+  document.getElementById('splash').classList.add('out');
+  setTimeout(()=>document.getElementById('splash').style.display='none',400);
+  document.getElementById('pilIcon').innerHTML=PILL_SVG[os];
+  document.getElementById('pilLabel').textContent=m.label;
+  const chip=document.getElementById('osChip');
+  chip.textContent=m.chip; chip.className='os-chip '+os;
+  buildPacks(); buildCats(); render(); updateCount(); updateGetBar();
+  loadFromURL();
+}
+function showSplash(){
+  const s=document.getElementById('splash');
+  s.style.display='flex';
+  requestAnimationFrame(()=>s.classList.remove('out'));
+}
+
+/* ════ PACKS ════ */
+function buildPacks(){
+  document.getElementById('packsRow').innerHTML=(PACKS[OS]||[]).map(p=>
+    `<button class="pack-btn ${p.cls}" onclick="applyPack('${p.id}')">${p.icon} ${p.label}</button>`
+  ).join('');
+}
+function applyPack(pid){
+  const p=(PACKS[OS]||[]).find(x=>x.id===pid); if(!p) return;
+  SEL.clear(); p.ids.forEach(id=>{if(APPS.find(a=>a.id===id&&a.os.includes(OS)))SEL.add(id);});
+  CAT='all'; resetCatTabs(); render(); updateCount(); updateGetBar();
+  showToast(`✓ "${p.label}" loaded — ${SEL.size} apps selected`);
+}
+
+/* ════ CATS ════ */
+function buildCats(){
+  const cats=[...new Set(APPS.filter(a=>a.os.includes(OS)).map(a=>a.cat))];
+  document.getElementById('catBar').innerHTML=
+    `<button class="cat-tab active" onclick="filterCat('all',this)">All <span class="ct-n">${APPS.filter(a=>a.os.includes(OS)).length}</span></button>`+
+    cats.map(c=>{
+      const n=APPS.filter(a=>a.os.includes(OS)&&a.cat===c).length;
+      const m=CAT_META[c]||{icon:'',label:c};
+      return `<button class="cat-tab" onclick="filterCat('${c}',this)">${m.icon} ${m.label}<span class="ct-n">${n}</span></button>`;
+    }).join('');
+}
+function resetCatTabs(){document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));document.querySelector('.cat-tab')?.classList.add('active');CAT='all';}
+
+/* ════ VISIBLE ════ */
+function getVis(){
+  const q=Q.toLowerCase().trim();
+  return APPS.filter(a=>{
+    if(!a.os.includes(OS)) return false;
+    if(CAT!=='all'&&a.cat!==CAT) return false;
+    if(q&&!a.name.toLowerCase().includes(q)&&!a.desc.toLowerCase().includes(q)&&!(CAT_META[a.cat]?.label.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+/* ════ HIGHLIGHT ════ */
+function hl(t){
+  if(!Q.trim()) return t;
+  const re=new RegExp(`(${Q.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return t.replace(re,'<mark style="background:#fef08a;border-radius:2px;padding:0 1px">$1</mark>');
+}
+
+/* ════ RENDER ════ */
+function render(){
+  const g=document.getElementById('appGrid'), vis=getVis();
+  if(!vis.length){
+    g.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No apps found${Q?` for "<strong>${Q}</strong>"`:''}.</p><small>Try a different search or category.</small></div>`;
+    return;
+  }
+  g.innerHTML=vis.map(app=>{
+    const u=updatedBadge(app.updated);
+    return `
+    <div class="card${SEL.has(app.id)?' sel':''}" id="c-${app.id}" onclick="toggle('${app.id}')">
+      <div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="lw">
+        <img class="card-logo" src="${app.logo}" alt="${app.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="lfb" style="background:${gc(app.name)}">${gi(app.name)}</div>
+      </div>
+      <div class="cb">
+        <div class="ctop">
+          <div class="cname">${hl(app.name)}</div>
+          ${app.hot?'<span class="chot">🔥 Popular</span>':''}
+        </div>
+        <div class="cdesc">${app.desc}</div>
+        <div class="cfoot">
+          <span class="badge ${app.badge}">${app.badge==='open'?'Open Source':'Free'}</span>
+          <span class="csize">${app.size[OS]||''}</span>
+          <span class="updated ${u.cls}">${u.label}</span>
+        </div>
+      </div>
+      <button class="info-btn" onclick="event.stopPropagation();openPop('${app.id}')" title="App details">i</button>
+    </div>`;
+  }).join('');
+}
+
+/* ════ INTERACTIONS ════ */
+function toggle(id){SEL.has(id)?SEL.delete(id):SEL.add(id);render();updateCount();updateGetBar();}
+function filterCat(cat,btn){CAT=cat;document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');render();updateCount();}
+function handleSearch(){Q=document.getElementById('searchInput').value;document.getElementById('searchClear').classList.toggle('show',Q.length>0);if(Q.trim())resetCatTabs();render();updateCount();}
+function clearSearch(){Q='';document.getElementById('searchInput').value='';document.getElementById('searchClear').classList.remove('show');render();updateCount();}
+function toggleAll(){const vis=getVis();const all=vis.every(a=>SEL.has(a.id));vis.forEach(a=>all?SEL.delete(a.id):SEL.add(a.id));render();updateCount();updateGetBar();}
+function clearAll(){SEL.clear();render();updateCount();updateGetBar();}
+function updateCount(){
+  const n=SEL.size;
+  document.getElementById('count').textContent=n;
+  document.getElementById('plural').textContent=n===1?'':'s';
+  document.getElementById('selAllBtn').textContent=getVis().length>0&&getVis().every(a=>SEL.has(a.id))?'Deselect All':'Select All';
+}
+function updateGetBar(){
+  const n=SEL.size; const bar=document.getElementById('getBar');
+  if(!n){bar.classList.remove('show');return;}
+  bar.classList.add('show');
+  document.getElementById('gblT').textContent=`${n} app${n>1?'s':''} selected`;
+  document.getElementById('gblA').textContent=APPS.filter(a=>SEL.has(a.id)).map(a=>a.name).join(' · ');
+}
+
+/* ════ APP DETAIL POPOVER ════ */
+function openPop(id){
+  const app=APPS.find(a=>a.id===id); if(!app) return;
+  POP_APP=id;
+  document.getElementById('popLogo').src=app.logo;
+  document.getElementById('popName').textContent=app.name;
+  // hero bg using logo as blurred bg
+  document.getElementById('popHeroBg').style.backgroundImage=`url(${app.logo})`;
+  // color tint on hero based on category
+  const catColors={browsers:'#1a6cf5',messaging:'#7c3aed',dev:'#0f766e',media:'#b45309',creative:'#be185d',utilities:'#0369a1',security:'#166534',gaming:'#b91c1c',ai:'#6d28d9'};
+  document.getElementById('popHero').style.background=catColors[app.cat]||'#1e293b';
+
+  // badges
+  const u=updatedBadge(app.updated);
+  document.getElementById('popBadges').innerHTML=
+    `<span class="pop-badge ${app.badge}">${app.badge==='open'?'Open Source':'Free'}</span>`+
+    `<span class="pop-badge" style="background:#eff6ff;color:#2563eb">${CAT_META[app.cat]?.icon} ${CAT_META[app.cat]?.label}</span>`+
+    `<span class="pop-updated ${u.cls}">🕒 ${u.label}</span>`;
+
+  document.getElementById('popDesc').textContent=app.fullDesc||app.desc;
+  document.getElementById('popSiteBtn').href=app.website||'#';
+
+  // meta grid
+  const size=app.size[OS]||'—';
+  const ext=OS==='mac'?'.dmg / .pkg':OS==='linux'?'apt / .deb / .AppImage':'.exe / .msi';
+  document.getElementById('popMeta').innerHTML=`
+    <div class="pop-meta-item"><div class="pop-meta-lbl">Download Size</div><div class="pop-meta-val">${size}</div></div>
+    <div class="pop-meta-item"><div class="pop-meta-lbl">Format</div><div class="pop-meta-val">${ext}</div></div>
+    <div class="pop-meta-item"><div class="pop-meta-lbl">Platform</div><div class="pop-meta-val">${app.os.map(o=>({win:'Windows',mac:'macOS',linux:'Linux'}[o])).join(', ')}</div></div>
+    <div class="pop-meta-item"><div class="pop-meta-lbl">License</div><div class="pop-meta-val">${app.badge==='open'?'Open Source':app.badge==='paid'?'Paid':'Freeware'}</div></div>
+  `;
+
+  // versions
+  const vw=document.getElementById('popVerWrap');
+  const vo=document.getElementById('popVerOpts');
+  if(app.versions&&app.versions.length){
+    vw.style.display='block';
+    const cur=APP_VER[id]??0;
+    vo.innerHTML=app.versions.map((v,i)=>
+      `<div class="ver-opt${i===cur?' active':''}" onclick="selectVer('${id}',${i})">${v.label}<span class="ver-tag">${v.tag}</span></div>`
+    ).join('');
+  } else {
+    vw.style.display='none';
+  }
+
+  // add button state
+  const btn=document.getElementById('popAddBtn');
+  if(SEL.has(id)){btn.textContent='✓ Remove from installer';btn.classList.add('removing');}
+  else{btn.textContent='Add to installer';btn.classList.remove('removing');}
+
+  document.getElementById('popOv').classList.add('on');
+}
+function closePop(){document.getElementById('popOv').classList.remove('on');POP_APP=null;}
+function toggleFromPop(){
+  if(!POP_APP) return;
+  SEL.has(POP_APP)?SEL.delete(POP_APP):SEL.add(POP_APP);
+  const btn=document.getElementById('popAddBtn');
+  if(SEL.has(POP_APP)){btn.textContent='✓ Remove from installer';btn.classList.add('removing');}
+  else{btn.textContent='Add to installer';btn.classList.remove('removing');}
+  render(); updateCount(); updateGetBar();
+}
+function selectVer(id,idx){
+  APP_VER[id]=idx;
+  const app=APPS.find(a=>a.id===id);
+  // update active state
+  document.querySelectorAll('.ver-opt').forEach((el,i)=>el.classList.toggle('active',i===idx));
+  // update app's dl and pkg to chosen version
+  if(app.versions&&app.versions[idx]){
+    app.dl={...app.dl,...app.versions[idx].dl};
+    app.pkg={...app.pkg,...app.versions[idx].pkg};
+  }
+  showToast(`✓ ${app.name} set to ${app.versions[idx].label}`);
+}
+
+/* ════ SCRIPT MODAL ════ */
+const SCRIPT_TYPES={
+  win:[
+    {id:'winget', label:'winget',  desc:'Windows Package Manager'},
+    {id:'choco',  label:'Choco',   desc:'Chocolatey'},
+    {id:'direct', label:'Direct',  desc:'Direct downloads'},
+  ],
+  mac:[
+    {id:'brew',   label:'Homebrew',desc:'brew install --cask'},
+    {id:'direct', label:'Direct',  desc:'Direct downloads'},
+  ],
+  linux:[
+    {id:'apt',    label:'apt',     desc:'Ubuntu / Debian'},
+    {id:'pacman', label:'pacman',  desc:'Arch Linux'},
+    {id:'dnf',    label:'dnf',     desc:'Fedora / RHEL'},
+  ],
+};
+let CUR_SCRIPT_TYPE=null;
+
+function buildScript(type){
+  const list=APPS.filter(a=>SEL.has(a.id)&&a.os.includes(OS));
+  if(!list.length) return '# No apps selected.';
+  if(type==='winget') return `# INfinite — Windows Package Manager script\n# Run in PowerShell as Administrator\n\n`+list.map(a=>a.pkg?.win||`# ${a.name} — manual download: ${a.dl.win||''}`).join('\n');
+  if(type==='choco')  return `# INfinite — Chocolatey script\n# Run in PowerShell as Administrator\n\nchoco install -y `+list.map(a=>a.id).join(' ');
+  if(type==='brew')   return `# INfinite — Homebrew script\n\n`+list.map(a=>a.pkg?.mac||`# ${a.name} — manual download: ${a.dl.mac||''}`).join('\n');
+  if(type==='apt')    return `# INfinite — apt script\n\nsudo apt update\nsudo apt install -y `+list.map(a=>{const d=a.dl.linux||'';return d.startsWith('pkg:')?d.slice(4):null;}).filter(Boolean).join(' ');
+  if(type==='pacman') return `# INfinite — pacman script\n\nsudo pacman -S --noconfirm `+list.map(a=>a.id).join(' ');
+  if(type==='dnf')    return `# INfinite — dnf script\n\nsudo dnf install -y `+list.map(a=>a.id).join(' ');
+  if(type==='direct') {
+    return `# INfinite — Direct download links\n\n`+list.map(a=>{const u=a.dl[OS]||'';return `# ${a.name}\n${u.startsWith('pkg:')?'# (package manager: '+u+')':'curl -L "'+u+'" -o "'+a.name.replace(/\s/g,'_')+'"'}`;}).join('\n\n');
+  }
+  return '';
+}
+
+function openScriptModal(){
+  if(!SEL.size){showToast('Select some apps first!');return;}
+  const types=SCRIPT_TYPES[OS]||[];
+  CUR_SCRIPT_TYPE=types[0]?.id;
+  document.getElementById('stabs').innerHTML=types.map((t,i)=>
+    `<div class="stab${i===0?' active':''}" onclick="switchScriptTab('${t.id}',this)">${t.label} <span style="font-weight:400;opacity:.6;font-size:.68rem">${t.desc}</span></div>`
+  ).join('');
+  document.getElementById('scriptLbl').textContent=types[0]?.label+' command';
+  document.getElementById('scriptTxt').textContent=buildScript(CUR_SCRIPT_TYPE);
+  document.getElementById('scriptOv').classList.add('on');
+}
+function switchScriptTab(type,btn){
+  CUR_SCRIPT_TYPE=type;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('scriptTxt').textContent=buildScript(type);
+}
+function closeScriptModal(){document.getElementById('scriptOv').classList.remove('on');}
+function copyScript(){
+  navigator.clipboard.writeText(document.getElementById('scriptTxt').textContent).then(()=>{
+    const b=document.querySelector('#scriptOv .cmd-copy');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',2000);
+  });
+}
+
+/* ════ GEN MODAL ════ */
+function buildLinuxCmd(list){
+  const pkgs=[],custom=[];
+  list.forEach(a=>{const d=a.dl.linux||'';d.startsWith('pkg:')?pkgs.push(...d.slice(4).split(' ')):d&&custom.push({name:a.name,url:d});});
+  let cmd='';
+  if(pkgs.length) cmd=`sudo apt update && sudo apt install -y ${pkgs.join(' ')}`;
+  if(custom.length){if(cmd)cmd+='\n\n';custom.forEach(c=>{cmd+=`# ${c.name}\nwget "${c.url}"\n`;});}
+  return cmd||'# No packages';
+}
+function openGenModal(){
+  if(!SEL.size) return;
+  const list=APPS.filter(a=>SEL.has(a.id)&&a.os.includes(OS));
+  if(!list.length) return;
+  const sv=document.getElementById('genSvg');
+  sv.innerHTML='<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'; sv.classList.add('spin'); sv.style.color='';
+  document.querySelector('.gm-iw').style.background='var(--accent-l)';
+  document.getElementById('genTitle').textContent='Building your installer…';
+  document.getElementById('genSub').textContent='Preparing official sources';
+  document.getElementById('genFill').style.width='0%';
+  document.getElementById('btnDone').classList.remove('rdy');
+  document.getElementById('btnCancel').style.display='';
+  document.getElementById('cmdBox').classList.remove('on');
+  document.getElementById('genList').innerHTML=list.map(a=>`
+    <div class="gm-item" id="gi-${a.id}">
+      <img src="${a.logo}" width="20" height="20" style="object-fit:contain;border-radius:4px;flex-shrink:0" onerror="this.style.display='none'"/>
+      <span class="gm-iname">${a.name}</span>
+      <span class="gm-ist q" id="gs-${a.id}">Queued</span>
+      <div class="gm-dot" id="gd-${a.id}"></div>
+    </div>`).join('');
+  document.getElementById('genOv').classList.add('on');
+  let done=0; const total=list.length;
+  list.forEach((a,i)=>{
+    setTimeout(()=>{
+      const s=document.getElementById('gs-'+a.id),d=document.getElementById('gd-'+a.id),item=document.getElementById('gi-'+a.id);
+      if(s){s.textContent='Adding…';s.className='gm-ist a';} if(d) d.className='gm-dot a';
+      document.getElementById('genFill').style.width=Math.round(((i+.5)/total)*100)+'%';
+      document.getElementById('genSub').textContent=`Adding ${a.name}…`;
+      setTimeout(()=>{
+        if(s){s.textContent='✓ Added';s.className='gm-ist d';} if(d) d.className='gm-dot d';
+        if(item) item.style.background='#f0fdf4';
+        done++;
+        document.getElementById('genFill').style.width=Math.round(((i+1)/total)*100)+'%';
+        if(done===total) setTimeout(()=>finishGen(list),500);
+      },460);
+    },i*560);
+  });
+}
+function finishGen(list){
+  const sv=document.getElementById('genSvg');
+  sv.classList.remove('spin'); sv.innerHTML='<polyline points="20 6 9 17 4 12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'; sv.style.color='#10b981';
+  document.querySelector('.gm-iw').style.background='#ecfdf5';
+  document.getElementById('genTitle').textContent='✓ Your installer is ready!';
+  document.getElementById('btnCancel').style.display='none';
+  document.getElementById('btnDone').classList.add('rdy');
+  const cmd=OS==='linux'?buildLinuxCmd(list):OS==='mac'?`# Open each .dmg from your Downloads folder\n# Drag app to Applications\n\n`+list.map(a=>`# ${a.name}: ${a.dl.mac||''}`).join('\n'):APPS.filter(a=>SEL.has(a.id)).map(a=>a.pkg?.win||`# ${a.name}`).join('\n');
+  document.getElementById('cmdTxt').textContent=cmd;
+  document.getElementById('cmdBox').classList.add('on');
+  if(OS==='linux'){
+    document.getElementById('genSub').textContent=`${list.length} app${list.length>1?'s':''} — copy terminal command`;
+    document.getElementById('genNote').textContent='📋 Copy and run in your terminal. .deb / .AppImage files will download automatically.';
+    list.forEach((a,i)=>{const d=a.dl.linux||'';if(!d.startsWith('pkg:')&&d)setTimeout(()=>triggerDL(d),i*700);});
+  } else if(OS==='mac'){
+    document.getElementById('genSub').textContent=`${list.length} .dmg file${list.length>1?'s':''} downloading`;
+    document.getElementById('genNote').textContent='🍎 Open each .dmg and drag to Applications.';
+    list.forEach((a,i)=>setTimeout(()=>triggerDL(a.dl.mac),i*800));
+  } else {
+    document.getElementById('genSub').textContent=`${list.length} installer${list.length>1?'s':''} downloading`;
+    document.getElementById('genNote').textContent='⚡ Each installer runs silently — no prompts, no toolbars, no junk.';
+    list.forEach((a,i)=>setTimeout(()=>triggerDL(a.dl.win),i*800));
+  }
+  showToast(`${list.length} app${list.length>1?'s':''} ready for ${OS_META[OS].label}!`);
+}
+function triggerDL(url){
+  if(!url) return;
+  if(!/\.(exe|msi|dmg|pkg|deb|rpm|AppImage|tgz|tar\.gz|zip|run)(\?.*)?$/i.test(url)){window.open(url,'_blank');return;}
+  const a=document.createElement('a');a.href=url;a.setAttribute('download','');a.style.display='none';
+  document.body.appendChild(a);a.click();setTimeout(()=>document.body.removeChild(a),600);
+}
+function copyCmd(){
+  navigator.clipboard.writeText(document.getElementById('cmdTxt').textContent).then(()=>{
+    const b=document.querySelector('#cmdBox .cmd-copy');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',2000);
+  });
+}
+function closeGenModal(){document.getElementById('genOv').classList.remove('on');}
+
+/* ════ URL SHARING ════ */
+function shareSelection(){
+  if(!SEL.size){showToast('Select some apps first!');return;}
+  const ids=[...SEL].join(',');
+  const url=`${location.origin}${location.pathname}?os=${OS}&apps=${ids}`;
+  navigator.clipboard.writeText(url).then(()=>{showToast('🔗 Link copied to clipboard!');});
+}
+function loadFromURL(){
+  const p=new URLSearchParams(location.search);
+  const os=p.get('os'); const apps=p.get('apps');
+  if(os&&['win','mac','linux'].includes(os)&&os!==OS){
+    // quietly switch OS
+    OS=os;
+    document.getElementById('pilIcon').innerHTML=PILL_SVG[os];
+    document.getElementById('pilLabel').textContent=OS_META[os].label;
+    const chip=document.getElementById('osChip');
+    chip.textContent=OS_META[os].chip; chip.className='os-chip '+os;
+    buildPacks(); buildCats();
+  }
+  if(apps){
+    apps.split(',').forEach(id=>{if(APPS.find(a=>a.id===id&&a.os.includes(OS)))SEL.add(id);});
+    render(); updateCount(); updateGetBar();
+    if(SEL.size) showToast(`✓ Loaded ${SEL.size} apps from shared link`);
+  }
+}
+
+/* ════ TOAST ════ */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3800);}
+
+/* ════ KEYBOARD ════ */
+document.getElementById('genOv').addEventListener('click',e=>{if(e.target.id==='genOv')closeGenModal();});
+document.getElementById('scriptOv').addEventListener('click',e=>{if(e.target.id==='scriptOv')closeScriptModal();});
+document.getElementById('popOv').addEventListener('click',e=>{if(e.target.id==='popOv')closePop();});
+document.addEventListener('keydown',e=>{
+  if((e.key==='/'||(e.ctrlKey&&e.key==='k'))&&document.activeElement!==document.getElementById('searchInput')){e.preventDefault();document.getElementById('searchInput').focus();}
+  if(e.key==='Escape'){closeGenModal();closeScriptModal();closePop();document.getElementById('searchInput').blur();}
+});
+
+/* ════ INIT ════ */
+setSplashCounts();
+(()=>{
+  const ua=navigator.userAgent;
+  let d='win';
+  if(/Mac/.test(ua)&&!/iPhone|iPad/.test(ua)) d='mac';
+  else if(/Linux/.test(ua)&&!/Android/.test(ua)) d='linux';
+  OS=d;
+  document.querySelector(`.os-card.${d}`).style.cssText+=(d==='win'?'border-color:var(--win);background:#f0f7ff':d==='mac'?'border-color:#555;background:#f5f5f7':'border-color:var(--linux);background:#fff5f2');
+  document.getElementById('pilIcon').innerHTML=PILL_SVG[d];
+  document.getElementById('pilLabel').textContent=OS_META[d].label;
+})();
+// Check for shared URL on load (before splash is dismissed, queue it)
+window.addEventListener('DOMContentLoaded',()=>{
+  if(new URLSearchParams(location.search).has('apps')){
+    // auto pick OS and show main view
+    const p=new URLSearchParams(location.search);
+    const os=p.get('os')||'win';
+    pickOS(os);
+  }
+});
+</script>
+</body>
+</html>
